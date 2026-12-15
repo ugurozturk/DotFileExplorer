@@ -1,0 +1,9 @@
+format = "UDZO"
+files = [defines["app"]]
+symlinks = {"Applications": "/Applications"}
+icon = "src/Desktop/Assets/DotFileExplorer.icns"
+background = ".github/dmg-background.png"
+window_rect = ((160, 120), (640, 360))
+icon_size = 112
+text_size = 13
+icon_locations = {"DotFileExplorer.app": (158, 170), "Applications": (482, 170)}

@@ -20,11 +20,27 @@ açıksa yayımdan sonra dosya eklenemediği için bu akış uygun değildir.
 | macOS Intel | `DotFileExplorer-osx-x64.dmg` | DMG’yi açıp `DotFileExplorer.app` paketini Applications kısayoluna sürükleyin. |
 | Linux x64 | `DotFileExplorer-linux-x64.tar.gz` | Arşivi çıkarıp klasör içinde `./DotFileExplorer` çalıştırın. |
 
+Her sürümde dört paketin SHA256 değerlerini içeren `SHA256SUMS.txt` dosyası da
+yayımlanır. İndirdiğiniz paketle bu dosyayı aynı klasöre kaydedin. Örneğin
+Apple Silicon paketini doğrulamak için o klasörde şu komutu çalıştırın.
+
+```bash
+grep '  DotFileExplorer-osx-arm64\.dmg$' SHA256SUMS.txt | shasum -a 256 -c -
+```
+
+Sonuç `DotFileExplorer-osx-arm64.dmg: OK` olmalıdır. Intel için komuttaki
+`arm64` kısmını `x64` olarak değiştirin.
+
 .NET çalışma zamanı paketlere dahildir. Windows dosyası imzasızdır.
 macOS uygulaması yerel (ad hoc) imzalıdır. Apple Developer ID ile imzalanmadığı
 ve Apple tarafından onaylanmadığı için macOS açılışı engelleyebilir.
 
-Paketleme macOS üzerinde çalışır. `v1.2.3` biçimindeki etiketler uygulamanın
+Paketleme macOS üzerinde çalışır. GitHub Actions, DMG düzeni için `dmgbuild`
+aracını geçici bir Python ortamına kurar. Pencere düzeni `.github/dmg-settings.py`
+dosyasında tanımlıdır. Uygulama ve disk simgesi olarak
+`src/Desktop/Assets/DotFileExplorer.icns` kullanılır.
+
+`v1.2.3` biçimindeki etiketler uygulamanın
 sürüm numarasını belirler. Paketleme biçimi değiştiğinde güncel kodu içeren
 yeni bir etiketle sürüm yayımlayın.
 

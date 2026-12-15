@@ -24,9 +24,11 @@ for rid in osx-arm64 osx-x64; do
     chmod +x "$app/Contents/MacOS/DotFileExplorer"
     mkdir -p "$app/Contents/Resources"
     cp LICENSE "$app/Contents/Resources/"
+    cp src/Desktop/Assets/DotFileExplorer.icns "$app/Contents/Resources/"
     plist="$app/Contents/Info.plist"
     plutil -create xml1 "$plist"
     plutil -insert CFBundleName -string DotFileExplorer "$plist"
+    plutil -insert CFBundleIconFile -string DotFileExplorer.icns "$plist"
     plutil -insert CFBundleExecutable -string DotFileExplorer "$plist"
     plutil -insert CFBundleIdentifier -string com.github.ugurozturk.DotFileExplorer "$plist"
     plutil -insert CFBundlePackageType -string APPL "$plist"
@@ -35,16 +37,16 @@ for rid in osx-arm64 osx-x64; do
     plutil -insert NSHighResolutionCapable -bool YES "$plist"
     codesign --force --deep --sign - "$app"
     codesign --verify --deep --strict "$app"
-    # Preserve executable permissions and signing metadata across downloads.
-    ln -s /Applications "$work/$rid/Applications"
     image="$output/DotFileExplorer-$rid.dmg"
-    hdiutil create -ov -fs HFS+ -format UDZO -volname DotFileExplorer \
-        -srcfolder "$work/$rid" "$image"
+    dmgbuild -s .github/dmg-settings.py -Dapp="$app" DotFileExplorer "$image"
     (
         mount=$(mktemp -d)
         hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$image"
         trap 'hdiutil detach "$mount"' EXIT
         test -x "$mount/DotFileExplorer.app/Contents/MacOS/DotFileExplorer"
+        test -s "$mount/DotFileExplorer.app/Contents/Resources/DotFileExplorer.icns"
+        test "$(readlink "$mount/Applications")" = /Applications
+        test -s "$mount/.DS_Store"
         codesign --verify --deep --strict "$mount/DotFileExplorer.app"
     )
 done
@@ -54,3 +56,10 @@ publish linux-x64 "$work/$name"
 chmod +x "$work/$name/DotFileExplorer"
 cp LICENSE "$work/$name/"
 tar -czf "$output/$name.tar.gz" -C "$work" "$name"
+
+(
+    cd "$output"
+    shasum -a 256 DotFileExplorer-win-x64.exe DotFileExplorer-osx-{arm64,x64}.dmg \
+        "$name.tar.gz" > SHA256SUMS.txt
+    shasum -a 256 -c SHA256SUMS.txt
+)
