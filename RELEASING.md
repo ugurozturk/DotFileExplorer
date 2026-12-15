@@ -1,6 +1,6 @@
 # Yeni sürüm yayımlama
 
-İlk sürümden önce `.github/workflows/release.yml` ve `.github/package.sh` dosyalarını
+Yayımlamak istediğiniz değişiklikleri ve güncel iş akışını
 `main` dalına gönderin. GitHub Actions etkin olmalı. Depoda **Immutable releases**
 açıksa yayımdan sonra dosya eklenemediği için bu akış uygun değildir.
 
@@ -11,20 +11,24 @@ açıksa yayımdan sonra dosya eklenemediği için bu akış uygun değildir.
 4. **Publish release** düğmesine basın. Taslak kaydetmek veya yalnızca etiket
    oluşturmak paketlemeyi başlatmaz. Ön sürüm yayımlamak da akışı başlatır.
 5. **Actions → Release** altında çalışmayı takip edin. Derleme, testler ve
-   tüm paketler başarıyla tamamlandığında arşivler sürümün **Assets** bölümüne eklenir.
+   tüm paketler başarıyla tamamlandığında dosyalar sürümün **Assets** bölümüne eklenir.
 
-| Platform | Arşiv |
-| --- | --- |
-| Windows x64 | `DotFileExplorer-win-x64.zip` |
-| macOS Apple Silicon | `DotFileExplorer-osx-arm64.tar.gz` |
-| macOS Intel | `DotFileExplorer-osx-x64.tar.gz` |
-| Linux x64 | `DotFileExplorer-linux-x64.tar.gz` |
+| Platform | İndirilecek dosya | Çalıştırma |
+| --- | --- | --- |
+| Windows x64 | `DotFileExplorer-win-x64.exe` | Doğrudan çalıştırın. Kurulum gerekmez. |
+| macOS Apple Silicon | `DotFileExplorer-osx-arm64.zip` | ZIP’i açıp `DotFileExplorer.app` paketini Uygulamalar klasörüne taşıyın. |
+| macOS Intel | `DotFileExplorer-osx-x64.zip` | ZIP’i açıp `DotFileExplorer.app` paketini Uygulamalar klasörüne taşıyın. |
+| Linux x64 | `DotFileExplorer-linux-x64.tar.gz` | Arşivi çıkarıp klasör içinde `./DotFileExplorer` çalıştırın. |
 
-Arşivi tamamen çıkarın. Windows'ta `DotFileExplorer.exe`, macOS ve Linux'ta
-`./DotFileExplorer` çalıştırın. .NET çalışma zamanı pakete dahildir.
-Paketler imzasızdır. macOS için bir `.app` oluşturulmaz.
+.NET çalışma zamanı paketlere dahildir. Windows dosyası imzasızdır.
+macOS uygulaması yerel (ad hoc) imzalıdır. Apple Developer ID ile imzalanmadığı
+ve Apple tarafından onaylanmadığı için macOS açılışı engelleyebilir.
+
+Paketleme macOS üzerinde çalışır. `v1.2.3` biçimindeki etiketler uygulamanın
+sürüm numarasını belirler. Paketleme biçimi değiştiğinde güncel kodu içeren
+yeni bir etiketle sürüm yayımlayın.
 
 Sürüm paketlerden önce görünür. Geçici bir hata olursa **Actions → Release**
 altından ilgili çalışmayı açıp **Re-run jobs** seçeneğini kullanın.
-Yeniden çalıştırma aynı etiketteki kodu derler ve aynı adlı arşivleri değiştirir.
+Yeniden çalıştırma aynı etiketteki kodu derler ve aynı adlı dosyaları değiştirir.
 Kod düzeltmesi gerekiyorsa yeni bir sürüm etiketi kullanın.

@@ -7,6 +7,7 @@
     <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />
+    <EmbeddedResource Include="../../LICENSE" LogicalName="DotFileExplorer.LICENSE" />
     <ProjectReference Include="../Core/DotFileExplorer.Core.csproj" />
   </ItemGroup>
 </Project>
