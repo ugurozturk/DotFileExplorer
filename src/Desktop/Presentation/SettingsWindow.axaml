@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DotFileExplorer.Presentation.SettingsWindow"
+        Title="Ayarlar" Width="460" Height="480" MinWidth="390" MinHeight="360"
+        WindowStartupLocation="CenterOwner" RequestedThemeVariant="Dark" Background="#2C2D31">
+  <DockPanel Margin="24,18">
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,14,0,0">
+      <Button Content="Varsayılana dön" Click="OnReset" Background="Transparent"/>
+      <Button Grid.Column="1" Content="İptal" Click="OnCancel" IsCancel="True"/>
+      <Button Grid.Column="2" Content="Kaydet" Classes="accent" IsDefault="True" Click="OnSave"/>
+    </Grid>
+    <ScrollViewer>
+      <StackPanel Spacing="10">
+        <TextBlock Text="Açılış konumu" FontSize="17" FontWeight="SemiBold"/>
+        <ComboBox x:Name="Startup" HorizontalAlignment="Stretch" SelectionChanged="OnStartupChanged">
+          <ComboBoxItem>Başlangıç</ComboBoxItem>
+          <ComboBoxItem>Masaüstü</ComboBoxItem>
+          <ComboBoxItem>Belgeler</ComboBoxItem>
+          <ComboBoxItem>Kullanıcı klasörü</ComboBoxItem>
+          <ComboBoxItem>Son açılan klasör</ComboBoxItem>
+          <ComboBoxItem>Özel klasör</ComboBoxItem>
+        </ComboBox>
+        <Grid x:Name="CustomRow" ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="False">
+          <TextBlock x:Name="FolderPath" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+          <Button Grid.Column="1" Content="Klasör seç…" Click="OnPick"/>
+        </Grid>
+        <Separator Margin="0,6"/>
+        <TextBlock Text="Klasör görünümü" FontSize="17" FontWeight="SemiBold"/>
+        <CheckBox x:Name="HiddenItems" Content="Gizli dosya ve klasörleri göster"/>
+        <CheckBox x:Name="Extensions" Content="Dosya uzantılarını göster"/>
+        <CheckBox x:Name="FoldersFirst" Content="Klasörleri önce göster"/>
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="Ada göre sıralama" VerticalAlignment="Center"/>
+          <ComboBox Grid.Column="1" x:Name="Sorting" Width="104">
+            <ComboBoxItem>A → Z</ComboBoxItem>
+            <ComboBoxItem>Z → A</ComboBoxItem>
+          </ComboBox>
+        </Grid>
+        <TextBlock x:Name="ErrorText" Foreground="#FFA59E" TextWrapping="Wrap"/>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

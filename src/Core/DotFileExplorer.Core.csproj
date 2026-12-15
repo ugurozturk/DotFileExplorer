@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="UO.Mediator" Version="2.4.4" />
+  </ItemGroup>
+</Project>

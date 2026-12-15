@@ -1,0 +1,18 @@
+# .NET ve Avalonia derleme çıktıları
+[Bb]in/
+[Oo]bj/
+.avalonia-build-tasks/
+TestResults/
+
+# Yerel IDE ayarları
+.vs/
+.idea/
+*.csproj.user
+*.suo
+
+# Kullanıcı tarafından oluşturulan dosyalar
+Logs/
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db

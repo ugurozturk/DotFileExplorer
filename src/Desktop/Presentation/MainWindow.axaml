@@ -1,0 +1,260 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:DotFileExplorer.Presentation"
+        xmlns:browsing="clr-namespace:DotFileExplorer.Core.Browsing;assembly=DotFileExplorer.Core"
+        x:Class="DotFileExplorer.Presentation.MainWindow" x:DataType="ui:BrowserViewModel"
+        Title="DotFileExplorer" Width="1100" Height="720" MinWidth="560" MinHeight="360"
+        RequestedThemeVariant="Dark" Background="#34353A" Foreground="#F1F2F4"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="42">
+  <Window.Resources>
+    <StreamGeometry x:Key="Home">M2,9 L9,3 16,9 V16 H11 V11 H7 V16 H2 Z</StreamGeometry>
+    <StreamGeometry x:Key="Monitor">M1,2 H17 V13 H1 Z M9,13 V16 M5,17 H13</StreamGeometry>
+    <StreamGeometry x:Key="Folder">M1,5 V3 H7 L9,5 H17 V15 H1 Z</StreamGeometry>
+    <StreamGeometry x:Key="File">M4,1 H10 L15,6 V17 H4 Z M10,1 V6 H15</StreamGeometry>
+    <StreamGeometry x:Key="Drive">M2,11 L5,4 H13 L16,11 V15 H2 Z M2,11 H16 M5,13 H6</StreamGeometry>
+    <StreamGeometry x:Key="Tag">M2,2 H9 L16,9 9,16 2,9 Z M5,5 H6</StreamGeometry>
+    <StreamGeometry x:Key="Cloud">M4,14 C0,14 0,8 4,8 C4,1 13,1 14,8 C18,8 18,14 14,14 Z</StreamGeometry>
+  </Window.Resources>
+  <Window.Styles>
+    <Style Selector="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="Foreground" Value="#B6B8C0"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="0,0,0,12"/>
+    </Style>
+    <Style Selector="Button.nav">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="CornerRadius" Value="8"/>
+    </Style>
+    <Style Selector="Button.card">
+      <Setter Property="Width" Value="160"/>
+      <Setter Property="Height" Value="78"/>
+      <Setter Property="Margin" Value="0,0,10,8"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Background" Value="#404146"/>
+      <Setter Property="BorderBrush" Value="#505157"/>
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Padding" Value="12,5"/>
+    </Style>
+  </Window.Styles>
+  <Grid RowDefinitions="42,44,*,Auto">
+    <StackPanel Margin="80,6,82,0" Orientation="Horizontal" Spacing="5">
+      <Border Background="#515257" CornerRadius="8,8,0,0" Padding="12,6" Width="172">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Viewbox Width="16" Height="16">
+            <Canvas Width="18" Height="18">
+              <Path Data="{StaticResource Folder}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
+            </Canvas>
+          </Viewbox>
+          <TextBlock MaxWidth="125" Text="{Binding FolderName}" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+      </Border>
+      <Button Content="+" IsEnabled="False" CornerRadius="14" AutomationProperties.Name="Yeni sekme"/>
+    </StackPanel>
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="10,4,10,6">
+      <StackPanel Orientation="Horizontal" Spacing="3">
+        <Button Content="←" IsEnabled="False" AutomationProperties.Name="Geri"/>
+        <Button Content="→" IsEnabled="False" AutomationProperties.Name="İleri"/>
+        <Button Content="↑" Click="OnGoUp" IsEnabled="{Binding CanGoUp}" AutomationProperties.Name="Üst klasör"/>
+      </StackPanel>
+      <Border Grid.Column="1" CornerRadius="16" Padding="12,3" Background="#2D2E32" BorderBrush="#505157" BorderThickness="1">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <Viewbox Width="16" Height="16">
+            <Canvas Width="18" Height="18">
+              <Path Data="{StaticResource Home}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
+            </Canvas>
+          </Viewbox>
+          <TextBlock Grid.Column="1" Text="{Binding Location}" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Grid.Column="2" Classes="caption" Text="⌕" AutomationProperties.Name="Arama"/>
+        </Grid>
+      </Border>
+    </Grid>
+    <Grid Grid.Row="2" ColumnDefinitions="180,*">
+      <DockPanel>
+        <Button DockPanel.Dock="Bottom" Classes="nav" Margin="6" Click="OnSettingsClick" IsEnabled="{Binding !IsBusy}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <PathIcon Width="16" Height="16" Foreground="#91BCFF" Data="M9,0 H13 L14,3 L16,4 L19,3 L21,7 L19,9 V13 L21,15 L19,19 L16,18 L14,19 L13,22 H9 L8,19 L6,18 L3,19 L1,15 L3,13 V9 L1,7 L3,3 L6,4 L8,3 Z M7,11 A4,4 0 1 0 15,11 A4,4 0 1 0 7,11 Z"/>
+            <TextBlock Text="Ayarlar"/>
+          </StackPanel>
+        </Button>
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="6" IsEnabled="{Binding !IsBusy}">
+          <Button Classes="nav" Click="OnHomeClick">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Viewbox Width="16" Height="16">
+                <Canvas Width="18" Height="18">
+                  <Path Data="{StaticResource Home}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
+                </Canvas>
+              </Viewbox>
+              <TextBlock Text="Başlangıç"/>
+            </StackPanel>
+          </Button>
+          <TextBlock Classes="caption" Margin="9,14,0,4" Text="Sabitlenenler"/>
+          <Button Classes="nav" Click="OnShortcutClick" Tag="DesktopDirectory">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Viewbox Width="16" Height="16">
+                <Canvas Width="18" Height="18">
+                  <Path Data="{StaticResource Monitor}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
+                </Canvas>
+              </Viewbox>
+              <TextBlock Text="Masaüstü"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="nav" Click="OnShortcutClick" Tag="MyDocuments">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Viewbox Width="16" Height="16">
+                <Canvas Width="18" Height="18">
+                  <Path Data="{StaticResource Folder}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
+                </Canvas>
+              </Viewbox>
+              <TextBlock Text="Belgeler"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="nav" Click="OnShortcutClick" Tag="UserProfile">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Viewbox Width="16" Height="16">
+                <Canvas Width="18" Height="18">
+                  <Path Data="{StaticResource Home}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
+                </Canvas>
+              </Viewbox>
+              <TextBlock Text="Kullanıcı klasörü"/>
+            </StackPanel>
+          </Button>
+          <TextBlock Classes="caption" Margin="9,14,0,4" Text="Bulut"/>
+          <Button Classes="nav" IsEnabled="False">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Viewbox Width="16" Height="16">
+                <Canvas Width="18" Height="18">
+                  <Path Data="{StaticResource Cloud}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
+                </Canvas>
+              </Viewbox>
+              <TextBlock Text="Bulut sürücüleri"/>
+            </StackPanel>
+          </Button>
+          <TextBlock Classes="caption" Margin="9,14,0,4" Text="Sürücüler"/>
+          <Button Classes="nav" Click="OnDriveClick">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Viewbox Width="16" Height="16">
+                <Canvas Width="18" Height="18">
+                  <Path Data="{StaticResource Drive}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
+                </Canvas>
+              </Viewbox>
+              <TextBlock Text="Yerel disk"/>
+            </StackPanel>
+          </Button>
+          <TextBlock Classes="caption" Margin="9,14,0,4" Text="Etiketler"/>
+          <Button Classes="nav" IsEnabled="False">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Viewbox Width="16" Height="16">
+                <Canvas Width="18" Height="18">
+                  <Path Data="{StaticResource Tag}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
+                </Canvas>
+              </Viewbox>
+              <TextBlock Text="Tüm etiketler"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </ScrollViewer>
+      </DockPanel>
+      <Border Grid.Column="1" CornerRadius="8" Background="#2C2D31" BorderBrush="#44454A" BorderThickness="1" Margin="0,0,8,4">
+        <Grid>
+          <ScrollViewer IsVisible="{Binding IsHome}">
+            <StackPanel Margin="22,22" Spacing="22">
+              <StackPanel>
+                <TextBlock Classes="section" Text="Hızlı erişim"/>
+                <WrapPanel>
+                  <Button Classes="card" Click="OnShortcutClick" Tag="DesktopDirectory">
+                    <StackPanel Orientation="Vertical" Spacing="9">
+                      <Viewbox Width="23" Height="23" HorizontalAlignment="Left">
+                        <Canvas Width="18" Height="18">
+                          <Path Data="{StaticResource Monitor}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
+                        </Canvas>
+                      </Viewbox>
+                      <TextBlock Text="Masaüstü"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="card" Click="OnShortcutClick" Tag="MyDocuments">
+                    <StackPanel Orientation="Vertical" Spacing="9">
+                      <Viewbox Width="23" Height="23" HorizontalAlignment="Left">
+                        <Canvas Width="18" Height="18">
+                          <Path Data="{StaticResource Folder}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
+                        </Canvas>
+                      </Viewbox>
+                      <TextBlock Text="Belgeler"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="card" Click="OnShortcutClick" Tag="UserProfile">
+                    <StackPanel Orientation="Vertical" Spacing="9">
+                      <Viewbox Width="23" Height="23" HorizontalAlignment="Left">
+                        <Canvas Width="18" Height="18">
+                          <Path Data="{StaticResource Home}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
+                        </Canvas>
+                      </Viewbox>
+                      <TextBlock Text="Kullanıcı klasörü"/>
+                    </StackPanel>
+                  </Button>
+                </WrapPanel>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Classes="section" Text="Sürücüler"/>
+                <Button Classes="card" HorizontalAlignment="Left" Click="OnDriveClick">
+                  <StackPanel Orientation="Vertical" Spacing="9">
+                    <Viewbox Width="23" Height="23" HorizontalAlignment="Left">
+                      <Canvas Width="18" Height="18">
+                        <Path Data="{StaticResource Drive}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
+                      </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="Yerel disk"/>
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Classes="section" Text="Etiketler"/>
+                <TextBlock Classes="caption" Text="Henüz etiket yok."/>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Classes="section" Text="Son kullanılanlar"/>
+                <TextBlock Classes="caption" Text="Henüz öğe yok."/>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+          <Grid IsVisible="{Binding !IsHome}" RowDefinitions="Auto,Auto,*" Margin="12,0">
+            <Grid ColumnDefinitions="*,Auto" Margin="12,12">
+              <TextBlock Text="{Binding FolderName}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Column="1" Classes="caption" Text="Ayrıntılar" Margin="8,0,0,0"/>
+            </Grid>
+            <Border Grid.Row="1" BorderThickness="0,1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" Padding="12,6">
+              <Grid ColumnDefinitions="*,80">
+                <TextBlock Classes="caption" Text="Ad"/>
+                <TextBlock Grid.Column="1" Classes="caption" Text="Tür"/>
+              </Grid>
+            </Border>
+            <ListBox x:Name="EntryList" ContextRequested="OnContextRequested" Grid.Row="2" ItemsSource="{Binding Entries}" IsEnabled="{Binding !IsBusy}" Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="Klasör içeriği" KeyDown="OnListKeyDown">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="browsing:DirectoryEntry">
+                  <Grid ColumnDefinitions="18,*,80" ColumnSpacing="8" Background="Transparent" DoubleTapped="OnEntryDoubleTapped">
+                    <PathIcon Width="16" Height="16" Data="{StaticResource Folder}" Foreground="#D89B38" IsVisible="{Binding IsDirectory}"/>
+                    <PathIcon Width="14" Height="16" Data="{StaticResource File}" Foreground="#849AB4" IsVisible="{Binding !IsDirectory}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Grid.Column="2" Classes="caption" Text="Klasör" IsVisible="{Binding IsDirectory}"/>
+                    <TextBlock Grid.Column="2" Classes="caption" Text="Dosya" IsVisible="{Binding !IsDirectory}"/>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Grid>
+      </Border>
+    </Grid>
+    <TextBlock Grid.Row="3" Classes="caption" Margin="12,3" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+  </Grid>
+</Window>

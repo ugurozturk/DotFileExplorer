@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "DotFileExplorer Desktop",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build Desktop (Debug)",
+      "program": "${workspaceFolder}/src/Desktop/bin/Debug/net10.0/DotFileExplorer.dll",
+      "cwd": "${workspaceFolder}/src/Desktop"
+    }
+  ]
+}
