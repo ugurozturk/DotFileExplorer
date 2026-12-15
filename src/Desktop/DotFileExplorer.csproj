@@ -2,12 +2,31 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <EmitLegacyAssetsFileItems>true</EmitLegacyAssetsFileItems>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />
     <EmbeddedResource Include="../../LICENSE" LogicalName="DotFileExplorer.LICENSE" />
+    <EmbeddedResource Include="$(IntermediateOutputPath)ThirdPartyPackages.txt" LogicalName="DotFileExplorer.ThirdPartyPackages" />
     <ProjectReference Include="../Core/DotFileExplorer.Core.csproj" />
   </ItemGroup>
+  <Target Name="ReadPackageLicenses" DependsOnTargets="RunResolvePackageDependencies"
+          Outputs="%(PackageDefinitions.Identity)">
+    <ItemGroup>
+      <PackageManifest Include="%(PackageDefinitions.ResolvedPath)/*.nuspec" Condition="'%(PackageDefinitions.Type)' == 'package'" />
+    </ItemGroup>
+    <XmlPeek Condition="'@(PackageManifest)' != ''" XmlInputPath="@(PackageManifest)" Query="/*/*/*[local-name()='license']/text()">
+      <Output TaskParameter="Result" PropertyName="PackageLicense" />
+    </XmlPeek>
+    <ItemGroup>
+      <PackageInfo Condition="'@(PackageManifest)' != ''" Include="%(PackageDefinitions.Identity)|$(PackageLicense)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="GenerateThirdPartyPackages" BeforeTargets="PrepareResourceNames"
+          DependsOnTargets="ReadPackageLicenses">
+    <WriteLinesToFile File="$(IntermediateOutputPath)ThirdPartyPackages.txt" Lines="@(PackageInfo)"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
 </Project>

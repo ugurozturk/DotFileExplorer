@@ -3,6 +3,11 @@
              x:Class="DotFileExplorer.App"
              Name="DotFileExplorer"
              RequestedThemeVariant="Default">
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="DotFileExplorer Hakkında" Click="OnAboutClick"/>
+    </NativeMenu>
+  </NativeMenu.Menu>
   <Application.Styles>
     <FluentTheme />
   </Application.Styles>

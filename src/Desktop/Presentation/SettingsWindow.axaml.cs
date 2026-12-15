@@ -66,6 +66,9 @@ public sealed partial class SettingsWindow : Window
 
     private void OnCancel(object? sender, RoutedEventArgs args) => Close();
 
+    private async void OnAboutClick(object? sender, RoutedEventArgs args) =>
+        await new AboutWindow().ShowDialog(this);
+
     private async void OnSave(object? sender, RoutedEventArgs args)
     {
         model.Draft = model.Draft with

@@ -37,6 +37,7 @@
           </ComboBox>
         </Grid>
         <TextBlock x:Name="ErrorText" Foreground="#FFA59E" TextWrapping="Wrap"/>
+        <Button Content="DotFileExplorer Hakkında" Click="OnAboutClick"/>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>
