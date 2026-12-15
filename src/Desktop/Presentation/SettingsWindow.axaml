@@ -37,7 +37,10 @@
           </ComboBox>
         </Grid>
         <TextBlock x:Name="ErrorText" Foreground="#FFA59E" TextWrapping="Wrap"/>
-        <Button Content="DotFileExplorer Hakkında" Click="OnAboutClick"/>
+        <WrapPanel>
+          <Button Content="Hakkında" Click="OnAboutClick" Margin="0,0,8,4"/>
+          <Button Content="Üçüncü Taraf Yazılımlar" Click="OnPackagesClick"/>
+        </WrapPanel>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

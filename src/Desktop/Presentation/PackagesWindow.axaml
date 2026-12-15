@@ -1,0 +1,33 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:DotFileExplorer.Presentation"
+        x:Class="DotFileExplorer.Presentation.PackagesWindow"
+        Title="Üçüncü Taraf Yazılımlar" Width="660" Height="540" MinWidth="420" MinHeight="320"
+        WindowStartupLocation="CenterOwner" RequestedThemeVariant="Dark" Background="#2C2D31">
+  <Grid Margin="24,18" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+    <TextBlock Text="NuGet paketleri" FontSize="20" FontWeight="SemiBold"/>
+    <TextBlock Grid.Row="1" TextWrapping="Wrap"
+               Text="Liste doğrudan ve dolaylı bağımlılıkları içerir. Ayrıntılar için paket adına tıklayın."/>
+    <ScrollViewer Grid.Row="2">
+      <ItemsControl x:Name="Packages" Margin="0,0,14,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="ui:PackageInfo">
+            <Border BorderBrush="#44FFFFFF" BorderThickness="0,0,0,1" Padding="0,8">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel>
+                  <HyperlinkButton NavigateUri="{Binding PackageUri}" Padding="0" MinHeight="24">
+                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap"/>
+                  </HyperlinkButton>
+                  <TextBlock Text="{Binding Version}" Opacity="0.75" FontSize="13"/>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding License}" VerticalAlignment="Center"
+                           MaxWidth="140" TextWrapping="Wrap"/>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+    <Button Grid.Row="3" Content="Kapat" HorizontalAlignment="Right" IsCancel="True" Click="OnClose"/>
+  </Grid>
+</Window>

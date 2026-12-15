@@ -64,6 +64,9 @@ public sealed partial class SettingsWindow : Window
         Populate();
     }
 
+    private async void OnPackagesClick(object? sender, RoutedEventArgs args) =>
+        await new PackagesWindow().ShowDialog(this);
+
     private void OnCancel(object? sender, RoutedEventArgs args) => Close();
 
     private async void OnAboutClick(object? sender, RoutedEventArgs args) =>

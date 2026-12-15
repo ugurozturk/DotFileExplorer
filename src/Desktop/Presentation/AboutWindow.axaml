@@ -8,7 +8,8 @@
     <TextBlock Text="DotFileExplorer" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center"/>
     <TextBlock x:Name="VersionText" HorizontalAlignment="Center"/>
     <TextBlock Text="© 2026 ugurozturk · MIT Lisansı" HorizontalAlignment="Center"/>
-    <Button Content="Kapat" Margin="0,12,0,0" HorizontalAlignment="Center"
+    <Button HorizontalAlignment="Center" Margin="0,12,0,0" Content="Üçüncü Taraf Yazılımlar" Click="OnPackagesClick"/>
+    <Button Content="Kapat" HorizontalAlignment="Center"
             IsDefault="True" IsCancel="True" Click="OnClose"/>
   </StackPanel>
 </Window>
