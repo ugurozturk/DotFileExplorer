@@ -16,8 +16,8 @@ açıksa yayımdan sonra dosya eklenemediği için bu akış uygun değildir.
 | Platform | İndirilecek dosya | Çalıştırma |
 | --- | --- | --- |
 | Windows x64 | `DotFileExplorer-win-x64.exe` | Doğrudan çalıştırın. Kurulum gerekmez. |
-| macOS Apple Silicon | `DotFileExplorer-osx-arm64.zip` | ZIP’i açıp `DotFileExplorer.app` paketini Uygulamalar klasörüne taşıyın. |
-| macOS Intel | `DotFileExplorer-osx-x64.zip` | ZIP’i açıp `DotFileExplorer.app` paketini Uygulamalar klasörüne taşıyın. |
+| macOS Apple Silicon | `DotFileExplorer-osx-arm64.dmg` | DMG’yi açıp `DotFileExplorer.app` paketini Applications kısayoluna sürükleyin. |
+| macOS Intel | `DotFileExplorer-osx-x64.dmg` | DMG’yi açıp `DotFileExplorer.app` paketini Applications kısayoluna sürükleyin. |
 | Linux x64 | `DotFileExplorer-linux-x64.tar.gz` | Arşivi çıkarıp klasör içinde `./DotFileExplorer` çalıştırın. |
 
 .NET çalışma zamanı paketlere dahildir. Windows dosyası imzasızdır.

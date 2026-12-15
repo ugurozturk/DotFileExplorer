@@ -35,7 +35,18 @@ for rid in osx-arm64 osx-x64; do
     plutil -insert NSHighResolutionCapable -bool YES "$plist"
     codesign --force --deep --sign - "$app"
     codesign --verify --deep --strict "$app"
-    ditto -c -k --keepParent "$app" "$output/DotFileExplorer-$rid.zip"
+    # Preserve executable permissions and signing metadata across downloads.
+    ln -s /Applications "$work/$rid/Applications"
+    image="$output/DotFileExplorer-$rid.dmg"
+    hdiutil create -ov -fs HFS+ -format UDZO -volname DotFileExplorer \
+        -srcfolder "$work/$rid" "$image"
+    (
+        mount=$(mktemp -d)
+        hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$image"
+        trap 'hdiutil detach "$mount"' EXIT
+        test -x "$mount/DotFileExplorer.app/Contents/MacOS/DotFileExplorer"
+        codesign --verify --deep --strict "$mount/DotFileExplorer.app"
+    )
 done
 
 name=DotFileExplorer-linux-x64
