@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <EmitLegacyAssetsFileItems>true</EmitLegacyAssetsFileItems>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
@@ -8,6 +9,7 @@
     <Version Condition="'$(ResolveVersionFromGit)' == 'true'">0.0.0-dev</Version>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="DotFileExplorer.Tests" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />

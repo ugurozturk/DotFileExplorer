@@ -1,6 +1,7 @@
-using System.Reflection;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using DotFileExplorer.Updates;
 
 namespace DotFileExplorer.Presentation;
 
@@ -9,10 +10,15 @@ public sealed partial class AboutWindow : Window
     public AboutWindow()
     {
         InitializeComponent();
-        var assembly = typeof(AboutWindow).Assembly;
-        var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-            ?? assembly.GetName().Version!.ToString(3);
-        VersionText.Text = $"Sürüm {version}";
+        VersionText.Text = $"Sürüm {UpdateService.CurrentVersion}";
+    }
+
+    private async void OnCheckUpdates(object? sender, RoutedEventArgs args)
+    {
+        if (Application.Current is App app)
+        {
+            await app.ShowUpdatesAsync(this);
+        }
     }
 
     private async void OnPackagesClick(object? sender, RoutedEventArgs args) =>

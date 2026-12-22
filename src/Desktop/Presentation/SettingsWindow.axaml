@@ -40,6 +40,10 @@
         <TextBlock Text="Dosya aktarımı" FontSize="17" FontWeight="SemiBold"/>
         <CheckBox x:Name="VerifyTransferHash" Content="SHA-256 ile aktarımı doğrula"/>
         <TextBlock Text="Uygulamanın yaptığı kopyalama ve taşımalarda dosya içeriğini doğrular. İşlem süresi ve taşıma için gereken disk alanı artabilir." TextWrapping="Wrap" Classes="caption"/>
+        <Separator Margin="0,6"/>
+        <TextBlock Text="Güncellemeler" FontSize="17" FontWeight="SemiBold"/>
+        <CheckBox x:Name="CheckForUpdatesOnStartup" Content="Açılışta güncellemeleri kontrol et"/>
+        <CheckBox x:Name="IncludePrereleaseUpdates" Content="Ön sürümleri dahil et"/>
         <TextBlock x:Name="ErrorText" Foreground="#FFA59E" TextWrapping="Wrap"/>
         <WrapPanel>
           <Button Content="Hakkında" Click="OnAboutClick" Margin="0,0,8,4"/>

@@ -22,6 +22,29 @@ public sealed partial class MainWindow : Window
 
     private BrowserViewModel Browser => (BrowserViewModel)DataContext!;
 
+    internal void ShowUpdateNotice(string message, bool available)
+    {
+        UpdateNoticeText.Text = message;
+        UpdateNoticeButton.IsVisible = available;
+        UpdateNotice.IsVisible = true;
+    }
+
+    internal void ClearAvailableUpdateNotice()
+    {
+        if (UpdateNoticeButton.IsVisible)
+        {
+            UpdateNotice.IsVisible = false;
+        }
+    }
+
+    private async void OnShowUpdate(object? sender, RoutedEventArgs args)
+    {
+        if (Application.Current is App app)
+        {
+            await app.ShowUpdatesAsync(this);
+        }
+    }
+
     private async void OnNewTab(object? sender, RoutedEventArgs args) => await Browser.OpenTabAsync();
 
     private void OnNextTab(object? sender, EventArgs args) => Browser.CycleTab(backwards: false);
