@@ -17,6 +17,7 @@ public sealed partial class MainWindow : Window
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
         TabList.AddHandler(PointerPressedEvent, OnTabPointerPressed, RoutingStrategies.Tunnel);
         InitializePinnedFolderDrag();
+        InitializeEntryDrag();
     }
 
     private BrowserViewModel Browser => (BrowserViewModel)DataContext!;
@@ -103,6 +104,10 @@ public sealed partial class MainWindow : Window
                 e.Handled = true;
                 EndFolderDrag();
                 break;
+            case (Key.Escape, KeyModifiers.None) when pendingEntryDrag is not null || activeEntryDrag is not null:
+                e.Handled = true;
+                EndEntryDrag();
+                break;
             case (Key.T, var modifiers) when modifiers == command:
                 e.Handled = true;
                 await Browser.OpenTabAsync();
@@ -146,7 +151,10 @@ public sealed partial class MainWindow : Window
         var entry = args.TryGetPosition(EntryList, out _)
             ? (args.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext as DirectoryEntry
             : EntryList.SelectedItem as DirectoryEntry;
-        EntryList.SelectedItem = entry;
+        if (entry is null || EntryList.SelectedItems?.Contains(entry) != true)
+        {
+            EntryList.SelectedItem = entry;
+        }
 
         var refresh = new MenuItem { Header = "Yenile", InputGesture = new KeyGesture(Key.F5) };
         refresh.Click += async (_, _) =>

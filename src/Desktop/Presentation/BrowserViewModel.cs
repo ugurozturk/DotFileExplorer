@@ -32,9 +32,11 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
     public string FolderName => ActiveTab.FolderName;
     public IReadOnlyList<DirectoryEntry> Entries => ActiveTab.Entries;
     public string Status => ActiveTab.Status;
-    public bool IsBusy => IsApplyingSettings || ActiveTab.IsBusy;
+    public bool IsBusy => IsApplyingSettings || IsTransferring || ActiveTab.IsBusy;
     public bool IsApplyingSettings { get; private set; }
-    public bool CanApplySettings => !IsApplyingSettings && tabs.All(tab => !tab.IsBusy);
+    public bool IsTransferring { get; private set; }
+    public bool CanChangeTabs => !IsApplyingSettings && !IsTransferring;
+    public bool CanApplySettings => !IsApplyingSettings && !IsTransferring && tabs.All(tab => !tab.IsBusy);
     public bool CanGoUp => !IsBusy && !IsHome && Directory.GetParent(CurrentPath) is not null;
     public bool CanGoBack => !IsBusy && ActiveTab.HasBackHistory;
     public bool CanGoForward => !IsBusy && ActiveTab.HasForwardHistory;
@@ -142,7 +144,7 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
 
     public void SelectTab(BrowserTab tab)
     {
-        if (IsApplyingSettings || ActiveTab == tab || !tabs.Contains(tab))
+        if (IsApplyingSettings || IsTransferring || ActiveTab == tab || !tabs.Contains(tab))
         {
             return;
         }
@@ -159,7 +161,7 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
 
     public async Task OpenTabAsync(string? path = null)
     {
-        if (IsApplyingSettings)
+        if (IsApplyingSettings || IsTransferring)
         {
             return;
         }
@@ -174,7 +176,7 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
 
     public void CloseTab(BrowserTab tab)
     {
-        if (IsApplyingSettings || !tabs.Contains(tab))
+        if (IsApplyingSettings || IsTransferring || !tabs.Contains(tab))
         {
             return;
         }
@@ -255,6 +257,135 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         {
             tab.IsBusy = false;
             NotifyStateChanged(tab);
+        }
+    }
+
+    public async Task TransferAsync(IReadOnlyList<string> sources, string destination, EntryTransferOperation operation,
+        Func<EntryTransferResult, Task<EntryConflictResolution>> resolveConflict)
+    {
+        if (!CanApplySettings || sources.Count == 0)
+        {
+            return;
+        }
+        var uniqueSources = sources.Distinct(StringComparer.Ordinal).ToArray();
+        var origin = ActiveTab;
+        IsTransferring = true;
+        var completed = 0;
+        var skipped = 0;
+        var errors = new List<string>();
+        try
+        {
+            foreach (var source in uniqueSources)
+            {
+                Report(origin, $"{(operation == EntryTransferOperation.Copy ? "Kopyalanıyor" : "Taşınıyor")}… {completed + skipped + errors.Count + 1}/{uniqueSources.Length}");
+                try
+                {
+                    var request = new TransferEntryRequest(source, destination, operation);
+                    var result = await dispatcher.DispatchAsync(request);
+                    if (result.Status == EntryTransferStatus.Conflict)
+                    {
+                        var resolution = await resolveConflict(result);
+                        if (resolution == EntryConflictResolution.Cancel)
+                        {
+                            break;
+                        }
+                        result = await dispatcher.DispatchAsync(request with { Resolution = resolution });
+                    }
+                    if (result.Status == EntryTransferStatus.Completed)
+                    {
+                        completed++;
+                        if (operation == EntryTransferOperation.Move && result.IsDirectory)
+                        {
+                            RelocateFolder(source, result.DestinationPath);
+                        }
+                    }
+                    else
+                    {
+                        skipped++;
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+                {
+                    errors.Add($"{Path.GetFileName(source)}: {ex.Message}");
+                }
+            }
+            await RefreshTransferLocationsAsync(uniqueSources, destination);
+            var summary = $"{completed} öğe {(operation == EntryTransferOperation.Copy ? "kopyalandı" : "taşındı")}.";
+            if (skipped > 0)
+            {
+                summary += $" {skipped} öğe atlandı.";
+            }
+            if (errors.Count > 0)
+            {
+                summary += $" {errors.Count} hata. {string.Join(" | ", errors)}";
+            }
+            if (completed + skipped + errors.Count < uniqueSources.Length)
+            {
+                summary += " Aktarım iptal edildi.";
+            }
+            Report(origin, summary);
+        }
+        finally
+        {
+            IsTransferring = false;
+            NotifyStateChanged();
+        }
+    }
+
+    private void RelocateFolder(string source, string destination)
+    {
+        string Relocate(string path) => TransferPaths.Contains(source, path)
+            ? Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetRelativePath(source, path), destination)) : path;
+        foreach (var tab in tabs)
+        {
+            tab.Relocate(Relocate);
+        }
+        var paths = PinnedFolders.Select(folder => Relocate(folder.FullPath)).Distinct(PinnedFolder.PathComparer).ToArray();
+        if (!paths.SequenceEqual(PinnedFolders.Select(folder => folder.FullPath)))
+        {
+            SavePinnedFolders(paths.Select(path => new PinnedFolder(path)).ToList());
+        }
+    }
+
+    public async Task RefreshAfterExternalDragAsync(IReadOnlyList<string> sources)
+    {
+        if (!CanApplySettings)
+        {
+            return;
+        }
+        IsTransferring = true;
+        NotifyStateChanged();
+        try
+        {
+            await RefreshTransferLocationsAsync(sources, null);
+        }
+        finally
+        {
+            IsTransferring = false;
+            NotifyStateChanged();
+        }
+    }
+
+    private async Task RefreshTransferLocationsAsync(IReadOnlyList<string> sources, string? destination)
+    {
+        foreach (var tab in tabs)
+        {
+            if (tab.IsHome)
+            {
+                continue;
+            }
+            var path = tab.CurrentPath;
+            if (destination is not null && TransferPaths.Contains(destination, path) ||
+                sources.Any(source => TransferPaths.Same(Path.GetDirectoryName(source) ?? string.Empty, path) ||
+                    TransferPaths.Contains(source, path)))
+            {
+                await ReadLocationAsync(tab, path, NavigationKind.Visit);
+                if (!Directory.Exists(path))
+                {
+                    tab.Entries = [];
+                    tab.NotifyStateChanged();
+                }
+            }
         }
     }
 

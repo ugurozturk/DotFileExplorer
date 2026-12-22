@@ -66,7 +66,7 @@
     </Style>
   </Window.Styles>
   <Grid RowDefinitions="42,44,*,Auto">
-    <DockPanel Margin="80,6,82,0" HorizontalAlignment="Left" IsEnabled="{Binding !IsApplyingSettings}">
+    <DockPanel Margin="80,6,82,0" HorizontalAlignment="Left" IsEnabled="{Binding CanChangeTabs}">
       <Button DockPanel.Dock="Right" Content="+" Click="OnNewTab" CornerRadius="14" Margin="4,0,0,0"
               VerticalAlignment="Top" AutomationProperties.Name="Yeni sekme" ToolTip.Tip="Yeni sekme"/>
       <ListBox x:Name="TabList" Classes="tabs" ItemsSource="{Binding Tabs}"
@@ -96,7 +96,7 @@
       <StackPanel Orientation="Horizontal" Spacing="3">
         <Button Content="←" Click="OnGoBack" IsEnabled="{Binding CanGoBack}" AutomationProperties.Name="Geri"/>
         <Button Content="→" Click="OnGoForward" IsEnabled="{Binding CanGoForward}" AutomationProperties.Name="İleri"/>
-        <Button Content="↑" Click="OnGoUp" IsEnabled="{Binding CanGoUp}" AutomationProperties.Name="Üst klasör"/>
+        <Button x:Name="UpButton" Content="↑" Click="OnGoUp" IsEnabled="{Binding CanGoUp}" AutomationProperties.Name="Üst klasör"/>
       </StackPanel>
       <Border Grid.Column="1" CornerRadius="16" Padding="12,3" Background="#2D2E32" BorderBrush="#505157" BorderThickness="1">
         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
@@ -177,7 +177,7 @@
             </StackPanel>
           </Button>
           <TextBlock Classes="caption" Margin="9,14,0,4" Text="Sürücüler"/>
-          <Button Classes="nav" Click="OnDriveClick">
+          <Button x:Name="DriveButton" Classes="nav" Click="OnDriveClick">
             <StackPanel Orientation="Horizontal" Spacing="10">
               <Viewbox Width="16" Height="16">
                 <Canvas Width="18" Height="18">
@@ -230,7 +230,7 @@
               </StackPanel>
               <StackPanel>
                 <TextBlock Classes="section" Text="Sürücüler"/>
-                <Button Classes="card" HorizontalAlignment="Left" Click="OnDriveClick">
+                <Button x:Name="HomeDriveButton" Classes="card" HorizontalAlignment="Left" Click="OnDriveClick">
                   <StackPanel Orientation="Vertical" Spacing="9">
                     <Viewbox Width="23" Height="23" HorizontalAlignment="Left">
                       <Canvas Width="18" Height="18">
@@ -262,7 +262,7 @@
                 <TextBlock Grid.Column="1" Classes="caption" Text="Tür"/>
               </Grid>
             </Border>
-            <ListBox x:Name="EntryList" ContextRequested="OnContextRequested" Grid.Row="2" ItemsSource="{Binding Entries}" IsEnabled="{Binding !IsBusy}" Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="Klasör içeriği" KeyDown="OnListKeyDown">
+            <ListBox x:Name="EntryList" SelectionMode="Multiple" ContextRequested="OnContextRequested" Grid.Row="2" ItemsSource="{Binding Entries}" IsEnabled="{Binding !IsBusy}" Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="Klasör içeriği" KeyDown="OnListKeyDown">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="browsing:DirectoryEntry">
                   <Grid ColumnDefinitions="18,*,80" ColumnSpacing="8" Background="Transparent" DoubleTapped="OnEntryDoubleTapped">
@@ -279,8 +279,9 @@
         </Grid>
       </Border>
     </Grid>
-    <TextBlock Grid.Row="3" Classes="caption" Margin="12,3" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+    <TextBlock Grid.Row="3" Classes="caption" Margin="12,3" Text="{Binding Status}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
     <Canvas x:Name="FolderDragPreviewLayer" Grid.RowSpan="4" IsHitTestVisible="False" ClipToBounds="True">
+      <Border x:Name="TransferDropIndicator" IsVisible="False" BorderBrush="#91BCFF" BorderThickness="2" CornerRadius="5" Background="#2291BCFF"/>
       <Border x:Name="FolderDragPreview" IsVisible="False" Opacity="0.88" MaxWidth="280"
               Background="#404146" BorderBrush="#64666E" BorderThickness="1" CornerRadius="6" Padding="8,5">
         <StackPanel Orientation="Horizontal" Spacing="8">
