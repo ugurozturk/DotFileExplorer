@@ -6,6 +6,16 @@
         Title="DotFileExplorer" Width="1100" Height="720" MinWidth="560" MinHeight="360"
         RequestedThemeVariant="Dark" Background="#34353A" Foreground="#F1F2F4"
         ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="42">
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="Sekmeler">
+        <NativeMenu>
+          <NativeMenuItem Header="Sonraki sekme" Gesture="Ctrl+Tab" Click="OnNextTab"/>
+          <NativeMenuItem Header="Önceki sekme" Gesture="Ctrl+Shift+Tab" Click="OnPreviousTab"/>
+        </NativeMenu>
+      </NativeMenuItem>
+    </NativeMenu>
+  </NativeMenu.Menu>
   <Window.Resources>
     <StreamGeometry x:Key="Home">M2,9 L9,3 16,9 V16 H11 V11 H7 V16 H2 Z</StreamGeometry>
     <StreamGeometry x:Key="Monitor">M1,2 H17 V13 H1 Z M9,13 V16 M5,17 H13</StreamGeometry>
@@ -45,25 +55,47 @@
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
       <Setter Property="Padding" Value="12,5"/>
     </Style>
+    <Style Selector="ListBox.tabs ListBoxItem">
+      <Setter Property="Padding" Value="8,2"/>
+      <Setter Property="Margin" Value="0,0,4,0"/>
+      <Setter Property="CornerRadius" Value="8,8,0,0"/>
+      <Setter Property="AutomationProperties.Name" Value="{ReflectionBinding FolderName}"/>
+    </Style>
+    <Style Selector="ListBox.tabs ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#515257"/>
+    </Style>
   </Window.Styles>
   <Grid RowDefinitions="42,44,*,Auto">
-    <StackPanel Margin="80,6,82,0" Orientation="Horizontal" Spacing="5">
-      <Border Background="#515257" CornerRadius="8,8,0,0" Padding="12,6" Width="172">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <Viewbox Width="16" Height="16">
-            <Canvas Width="18" Height="18">
-              <Path Data="{StaticResource Folder}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
-            </Canvas>
-          </Viewbox>
-          <TextBlock MaxWidth="125" Text="{Binding FolderName}" TextTrimming="CharacterEllipsis"/>
-        </StackPanel>
-      </Border>
-      <Button Content="+" IsEnabled="False" CornerRadius="14" AutomationProperties.Name="Yeni sekme"/>
-    </StackPanel>
+    <DockPanel Margin="80,6,82,0" HorizontalAlignment="Left" IsEnabled="{Binding !IsApplyingSettings}">
+      <Button DockPanel.Dock="Right" Content="+" Click="OnNewTab" CornerRadius="14" Margin="4,0,0,0"
+              VerticalAlignment="Top" AutomationProperties.Name="Yeni sekme" ToolTip.Tip="Yeni sekme"/>
+      <ListBox x:Name="TabList" Classes="tabs" ItemsSource="{Binding Tabs}"
+               SelectedItem="{Binding ActiveTab, Mode=OneWay}" SelectionChanged="OnTabSelected"
+               AutoScrollToSelectedItem="True" Background="Transparent" BorderThickness="0" Padding="0"
+               ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+               AutomationProperties.Name="Sekmeler">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <VirtualizingStackPanel Orientation="Horizontal"/>
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="ui:BrowserTab">
+            <Grid Width="156" ColumnDefinitions="16,*,Auto" ColumnSpacing="6" ToolTip.Tip="{Binding Location}">
+              <PathIcon Width="16" Height="16" Data="{StaticResource Folder}" Foreground="#91BCFF"/>
+              <TextBlock Grid.Column="1" Text="{Binding FolderName}" TextTrimming="CharacterEllipsis"/>
+              <Button Grid.Column="2" Content="×" Click="OnCloseTab" Background="Transparent" BorderThickness="0"
+                      Width="24" Height="24" Padding="0" HorizontalContentAlignment="Center"
+                      AutomationProperties.Name="Sekmeyi kapat" ToolTip.Tip="Sekmeyi kapat"/>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
     <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="10,4,10,6">
       <StackPanel Orientation="Horizontal" Spacing="3">
-        <Button Content="←" IsEnabled="False" AutomationProperties.Name="Geri"/>
-        <Button Content="→" IsEnabled="False" AutomationProperties.Name="İleri"/>
+        <Button Content="←" Click="OnGoBack" IsEnabled="{Binding CanGoBack}" AutomationProperties.Name="Geri"/>
+        <Button Content="→" Click="OnGoForward" IsEnabled="{Binding CanGoForward}" AutomationProperties.Name="İleri"/>
         <Button Content="↑" Click="OnGoUp" IsEnabled="{Binding CanGoUp}" AutomationProperties.Name="Üst klasör"/>
       </StackPanel>
       <Border Grid.Column="1" CornerRadius="16" Padding="12,3" Background="#2D2E32" BorderBrush="#505157" BorderThickness="1">
@@ -80,7 +112,7 @@
     </Grid>
     <Grid Grid.Row="2" ColumnDefinitions="180,*">
       <DockPanel>
-        <Button DockPanel.Dock="Bottom" Classes="nav" Margin="6" Click="OnSettingsClick" IsEnabled="{Binding !IsBusy}">
+        <Button DockPanel.Dock="Bottom" Classes="nav" Margin="6" Click="OnSettingsClick" IsEnabled="{Binding CanApplySettings}">
           <StackPanel Orientation="Horizontal" Spacing="10">
             <PathIcon Width="16" Height="16" Foreground="#91BCFF" Data="M9,0 H13 L14,3 L16,4 L19,3 L21,7 L19,9 V13 L21,15 L19,19 L16,18 L14,19 L13,22 H9 L8,19 L6,18 L3,19 L1,15 L3,13 V9 L1,7 L3,3 L6,4 L8,3 Z M7,11 A4,4 0 1 0 15,11 A4,4 0 1 0 7,11 Z"/>
             <TextBlock Text="Ayarlar"/>

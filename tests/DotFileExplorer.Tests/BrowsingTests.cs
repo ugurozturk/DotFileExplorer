@@ -193,4 +193,194 @@ public sealed class BrowsingTests : IDisposable
         Assert.Equal(new ExplorerSettings(), draft.Draft);
         Assert.Equal(next.Settings, store.Load());
     }
+
+    [Fact]
+    public async Task TabsKeepIndependentLocationsListingsAndHistory()
+    {
+        var firstFolder = root.CreateSubdirectory("First");
+        var secondFolder = root.CreateSubdirectory("Second");
+        var browser = new BrowserViewModel(Dispatcher);
+        var first = browser.ActiveTab;
+        await browser.OpenDirectoryAsync(root.FullName);
+        await browser.OpenDirectoryAsync(firstFolder.FullName);
+
+        await browser.OpenTabAsync();
+        var second = browser.ActiveTab;
+        Assert.True(browser.IsHome);
+        Assert.False(browser.CanGoBack);
+        await browser.OpenDirectoryAsync(secondFolder.FullName);
+        browser.Report("İkinci sekme");
+
+        browser.SelectTab(first);
+        Assert.Equal(firstFolder.FullName, browser.CurrentPath);
+        Assert.Equal("Bu klasör boş.", browser.Status);
+        await browser.GoBackAsync();
+        Assert.Equal(root.FullName, browser.CurrentPath);
+        Assert.Equal(2, browser.Entries.Count);
+        Assert.True(browser.CanGoForward);
+
+        browser.SelectTab(second);
+        Assert.Equal(secondFolder.FullName, browser.CurrentPath);
+        Assert.Equal("İkinci sekme", browser.Status);
+        Assert.False(browser.CanGoForward);
+        await browser.GoBackAsync();
+        Assert.True(browser.IsHome);
+        await browser.GoForwardAsync();
+        Assert.Equal(secondFolder.FullName, browser.CurrentPath);
+
+        browser.SelectTab(first);
+        await browser.GoForwardAsync();
+        Assert.Equal(firstFolder.FullName, browser.CurrentPath);
+    }
+
+    [Fact]
+    public async Task OpensFoldersInNewTabsAndCyclesAndClosesTabs()
+    {
+        var child = root.CreateSubdirectory("Child");
+        var browser = new BrowserViewModel(Dispatcher);
+        var first = browser.ActiveTab;
+        await browser.OpenTabAsync(root.FullName);
+        var second = browser.ActiveTab;
+        Assert.Equal(root.FullName, second.CurrentPath);
+        Assert.False(browser.CanGoBack);
+        await browser.OpenTabAsync(child.FullName);
+        var third = browser.ActiveTab;
+
+        browser.CycleTab(backwards: false);
+        Assert.Same(first, browser.ActiveTab);
+        browser.CycleTab(backwards: true);
+        Assert.Same(third, browser.ActiveTab);
+        browser.CloseTab(second);
+        Assert.Same(third, browser.ActiveTab);
+        browser.CloseTab(third);
+        Assert.Same(first, browser.ActiveTab);
+        browser.CloseTab(first);
+        Assert.Single(browser.Tabs);
+        Assert.NotSame(first, browser.ActiveTab);
+        Assert.True(browser.IsHome);
+        Assert.False(browser.CanGoBack);
+        Assert.False(browser.CanGoForward);
+    }
+
+    [Fact]
+    public async Task FailedHistoryNavigationAndRefreshKeepHistoryUntilNewVisit()
+    {
+        var child = root.CreateSubdirectory("Child");
+        var other = root.CreateSubdirectory("Other");
+        var browser = new BrowserViewModel(Dispatcher);
+        await browser.OpenDirectoryAsync(root.FullName);
+        await browser.OpenDirectoryAsync(child.FullName);
+        await browser.GoBackAsync();
+        child.Delete();
+
+        await browser.GoForwardAsync();
+        Assert.Equal(root.FullName, browser.CurrentPath);
+        Assert.True(browser.CanGoForward);
+        Assert.Equal("Klasör bulunamadı.", browser.Status);
+        await browser.RefreshAsync();
+        Assert.True(browser.CanGoForward);
+        await browser.OpenDirectoryAsync(child.FullName);
+        Assert.True(browser.CanGoForward);
+        await browser.OpenDirectoryAsync(other.FullName);
+        Assert.False(browser.CanGoForward);
+        browser.ShowHome();
+        await browser.GoBackAsync();
+        Assert.Equal(other.FullName, browser.CurrentPath);
+    }
+
+    [Fact]
+    public async Task SettingsRefreshEveryOpenFolderAndPreserveHistoryAndActiveTab()
+    {
+        var first = root.CreateSubdirectory("First");
+        var second = root.CreateSubdirectory("Second");
+        await File.WriteAllTextAsync(Path.Combine(first.FullName, "first.txt"), "");
+        await File.WriteAllTextAsync(Path.Combine(second.FullName, "second.txt"), "");
+        var browser = new BrowserViewModel(Dispatcher);
+        await browser.OpenDirectoryAsync(first.FullName);
+        var firstTab = browser.ActiveTab;
+        await browser.OpenTabAsync(second.FullName);
+        var secondTab = browser.ActiveTab;
+        await browser.OpenTabAsync();
+        var home = browser.ActiveTab;
+
+        await browser.ApplySettingsAsync(new() { Listing = new(ShowExtensions: false) });
+
+        Assert.Same(home, browser.ActiveTab);
+        Assert.Equal("first", Assert.Single(firstTab.Entries).DisplayName);
+        Assert.Equal("second", Assert.Single(secondTab.Entries).DisplayName);
+        Assert.Empty(home.Entries);
+        browser.SelectTab(firstTab);
+        await browser.GoBackAsync();
+        Assert.True(browser.IsHome);
+        Assert.True(browser.CanGoForward);
+    }
+
+    [Fact]
+    public async Task BackgroundNavigationKeepsItsOwnResultAndLastFolderFollowsActiveTab()
+    {
+        var first = root.CreateSubdirectory("First");
+        var second = root.CreateSubdirectory("Second");
+        var store = new JsonSettingsService(root.FullName);
+        var delayed = new DelayedListingDispatcher(Dispatcher, first.FullName);
+        var browser = new BrowserViewModel(delayed, store);
+        await browser.ApplySettingsAsync(new() { Startup = StartupLocation.LastFolder });
+        var firstTab = browser.ActiveTab;
+
+        var pending = browser.OpenDirectoryAsync(first.FullName);
+        Assert.True(firstTab.IsBusy);
+        await browser.OpenTabAsync(second.FullName);
+        var secondTab = browser.ActiveTab;
+        Assert.False(browser.CanApplySettings);
+        delayed.Release();
+        await pending;
+
+        Assert.Equal(first.FullName, firstTab.CurrentPath);
+        Assert.Same(secondTab, browser.ActiveTab);
+        Assert.Equal(second.FullName, browser.CurrentPath);
+        Assert.Equal(second.FullName, store.Load().LastPath);
+        Assert.True(browser.CanApplySettings);
+        browser.SelectTab(firstTab);
+        Assert.Equal(first.FullName, store.Load().LastPath);
+        var restored = new BrowserViewModel(Dispatcher, store);
+        await restored.InitializeAsync();
+        Assert.Single(restored.Tabs);
+        Assert.Equal(first.FullName, restored.CurrentPath);
+    }
+
+    [Fact]
+    public async Task ClosingLoadingTabDoesNotChangeReplacementTab()
+    {
+        var child = root.CreateSubdirectory("Child");
+        var delayed = new DelayedListingDispatcher(Dispatcher, child.FullName);
+        var browser = new BrowserViewModel(delayed);
+        var original = browser.ActiveTab;
+        var pending = browser.OpenDirectoryAsync(child.FullName);
+        browser.CloseTab(original);
+        var replacement = browser.ActiveTab;
+        delayed.Release();
+        await pending;
+
+        Assert.Same(replacement, Assert.Single(browser.Tabs));
+        Assert.True(browser.IsHome);
+        Assert.Empty(browser.Entries);
+        Assert.False(browser.IsBusy);
+    }
+
+    private sealed class DelayedListingDispatcher(IRequestDispatcher inner, string path) : IRequestDispatcher
+    {
+        private readonly TaskCompletionSource release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public void Release() => release.SetResult();
+
+        public Task DispatchAsync(IRequest request) => inner.DispatchAsync(request);
+
+        public async Task<TResponse> DispatchAsync<TResponse>(IRequest<TResponse> request)
+        {
+            if (request is ListDirectoryRequest listing && listing.Path == path)
+            {
+                await release.Task;
+            }
+            return await inner.DispatchAsync(request);
+        }
+    }
 }
