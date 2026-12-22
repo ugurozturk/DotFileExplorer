@@ -36,6 +36,7 @@ public sealed partial class SettingsWindow : Window
         Extensions.IsChecked = settings.Listing.ShowExtensions;
         FoldersFirst.IsChecked = settings.Listing.FoldersFirst;
         Sorting.SelectedIndex = settings.Listing.Descending ? 1 : 0;
+        VerifyTransferHash.IsChecked = settings.VerifyTransferHash;
         ErrorText.Text = "";
     }
 
@@ -78,6 +79,7 @@ public sealed partial class SettingsWindow : Window
         {
             Startup = (StartupLocation)Startup.SelectedIndex,
             CustomPath = FolderPath.Text,
+            VerifyTransferHash = VerifyTransferHash.IsChecked == true,
             Listing = new(HiddenItems.IsChecked == true, Extensions.IsChecked == true,
                 Sorting.SelectedIndex == 1, FoldersFirst.IsChecked == true)
         };

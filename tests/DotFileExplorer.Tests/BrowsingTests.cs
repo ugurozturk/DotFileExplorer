@@ -162,7 +162,7 @@ public sealed class BrowsingTests : IDisposable
         var browser = new BrowserViewModel(Dispatcher, store);
         await browser.ApplySettingsAsync(new()
         {
-            Startup = StartupLocation.LastFolder, Listing = new(true, false, true, false)
+            Startup = StartupLocation.LastFolder, Listing = new(true, false, true, false), VerifyTransferHash = true
         });
         await browser.OpenDirectoryAsync(child.FullName);
         await browser.OpenDirectoryAsync(Path.Combine(child.FullName, "missing"));
@@ -170,6 +170,7 @@ public sealed class BrowsingTests : IDisposable
         await next.InitializeAsync();
         Assert.Equal(child.FullName, next.CurrentPath);
         Assert.Equal(browser.Settings, next.Settings);
+        Assert.True(next.Settings.VerifyTransferHash);
         child.Delete();
         var fallback = new BrowserViewModel(Dispatcher, store);
         await fallback.InitializeAsync();
@@ -192,6 +193,17 @@ public sealed class BrowsingTests : IDisposable
         draft.Reset();
         Assert.Equal(new ExplorerSettings(), draft.Draft);
         Assert.Equal(next.Settings, store.Load());
+    }
+
+    [Fact]
+    public async Task TransferHashVerificationDefaultsToOffAndResetsToOff()
+    {
+        var store = new JsonSettingsService(root.FullName);
+        await File.WriteAllTextAsync(Path.Combine(root.FullName, "settings.json"), "{\"Startup\":0,\"Listing\":{}}");
+        Assert.False(store.Load().VerifyTransferHash);
+        var draft = new SettingsViewModel(new() { VerifyTransferHash = true });
+        draft.Reset();
+        Assert.False(draft.Draft.VerifyTransferHash);
     }
 
     [Fact]

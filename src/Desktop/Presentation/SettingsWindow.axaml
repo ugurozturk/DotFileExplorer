@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DotFileExplorer.Presentation.SettingsWindow"
-        Title="Ayarlar" Width="460" Height="480" MinWidth="390" MinHeight="360"
+        Title="Ayarlar" Width="460" Height="570" MinWidth="390" MinHeight="360"
         WindowStartupLocation="CenterOwner" RequestedThemeVariant="Dark" Background="#2C2D31">
   <DockPanel Margin="24,18">
     <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,14,0,0">
@@ -36,6 +36,10 @@
             <ComboBoxItem>Z → A</ComboBoxItem>
           </ComboBox>
         </Grid>
+        <Separator Margin="0,6"/>
+        <TextBlock Text="Dosya aktarımı" FontSize="17" FontWeight="SemiBold"/>
+        <CheckBox x:Name="VerifyTransferHash" Content="SHA-256 ile aktarımı doğrula"/>
+        <TextBlock Text="Uygulamanın yaptığı kopyalama ve taşımalarda dosya içeriğini doğrular. İşlem süresi ve taşıma için gereken disk alanı artabilir." TextWrapping="Wrap" Classes="caption"/>
         <TextBlock x:Name="ErrorText" Foreground="#FFA59E" TextWrapping="Wrap"/>
         <WrapPanel>
           <Button Content="Hakkında" Click="OnAboutClick" Margin="0,0,8,4"/>

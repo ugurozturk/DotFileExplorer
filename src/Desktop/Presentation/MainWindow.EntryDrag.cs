@@ -379,7 +379,25 @@ public sealed partial class MainWindow
             return;
         }
         await Browser.TransferAsync(paths, target.Directory!, effect == DragDropEffects.Move
-            ? EntryTransferOperation.Move : EntryTransferOperation.Copy, ShowTransferConflictAsync);
+            ? EntryTransferOperation.Move : EntryTransferOperation.Copy, ShowTransferConflictAsync, ShowTransferVerificationWarningAsync);
+    }
+
+    private async Task ShowTransferVerificationWarningAsync(string message)
+    {
+        var dialog = new Window
+        {
+            Title = "Aktarım doğrulama hatası", Width = 480, SizeToContent = SizeToContent.Height,
+            CanResize = false, RequestedThemeVariant = ActualThemeVariant,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        var close = new Button { Content = "Tamam", IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right };
+        close.Click += (_, _) => dialog.Close();
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(20), Spacing = 14,
+            Children = { new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap }, close }
+        };
+        await dialog.ShowDialog(this);
     }
 
     private void ShowEntryDropFeedback(Point position, EntryDropTarget? target, DragDropEffects effect, string[] paths)

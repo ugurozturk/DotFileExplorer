@@ -261,7 +261,8 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
     }
 
     public async Task TransferAsync(IReadOnlyList<string> sources, string destination, EntryTransferOperation operation,
-        Func<EntryTransferResult, Task<EntryConflictResolution>> resolveConflict)
+        Func<EntryTransferResult, Task<EntryConflictResolution>> resolveConflict,
+        Func<string, Task>? warnVerificationFailure = null)
     {
         if (!CanApplySettings || sources.Count == 0)
         {
@@ -277,10 +278,18 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         {
             foreach (var source in uniqueSources)
             {
-                Report(origin, $"{(operation == EntryTransferOperation.Copy ? "Kopyalanıyor" : "Taşınıyor")}… {completed + skipped + errors.Count + 1}/{uniqueSources.Length}");
+                var action = operation == EntryTransferOperation.Copy ? "Kopyalanıyor" : "Taşınıyor";
+                if (Settings.VerifyTransferHash)
+                {
+                    action += " ve SHA-256 ile doğrulanıyor";
+                }
+                Report(origin, $"{action}… {completed + skipped + errors.Count + 1}/{uniqueSources.Length}");
                 try
                 {
-                    var request = new TransferEntryRequest(source, destination, operation);
+                    var request = new TransferEntryRequest(source, destination, operation)
+                    {
+                        VerifyTransferHash = Settings.VerifyTransferHash
+                    };
                     var result = await dispatcher.DispatchAsync(request);
                     if (result.Status == EntryTransferStatus.Conflict)
                     {
@@ -302,6 +311,14 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
                     else
                     {
                         skipped++;
+                    }
+                }
+                catch (TransferVerificationException ex)
+                {
+                    errors.Add($"{Path.GetFileName(source)}: {ex.Message}");
+                    if (warnVerificationFailure is not null)
+                    {
+                        await warnVerificationFailure(ex.Message);
                     }
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)

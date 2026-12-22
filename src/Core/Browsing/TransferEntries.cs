@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using UO.Mediator.Dispatching;
 
 namespace DotFileExplorer.Core.Browsing;
@@ -8,10 +9,20 @@ public enum EntryTransferStatus { Completed, Conflict, Skipped }
 
 public sealed record TransferEntryRequest(string SourcePath, string DestinationDirectory,
     EntryTransferOperation Operation, EntryConflictResolution Resolution = EntryConflictResolution.Ask)
-    : IRequest<EntryTransferResult>;
+    : IRequest<EntryTransferResult>
+{
+    public bool VerifyTransferHash { get; init; }
+}
 
 public sealed record EntryTransferResult(EntryTransferStatus Status, string DestinationPath,
     bool IsDirectory, bool CanReplace = true);
+
+public sealed class TransferVerificationException : IOException
+{
+    public TransferVerificationException() { }
+    public TransferVerificationException(string message) : base(message) { }
+    public TransferVerificationException(string message, Exception innerException) : base(message, innerException) { }
+}
 
 public static class TransferPaths
 {
@@ -129,7 +140,7 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
             }
         }
 
-        var rename = request.Operation == EntryTransferOperation.Move &&
+        var rename = !request.VerifyTransferHash && request.Operation == EntryTransferOperation.Move &&
             TransferPaths.DefaultOperation([source], directory) == EntryTransferOperation.Move;
         // A same-volume rename preserves the entry itself, including its metadata.
         if (rename && existing is null)
@@ -157,6 +168,12 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
             if (!rename)
             {
                 CopyEntry(resolvedSource, staged, attributes, copied, mounts);
+            }
+            if (request.VerifyTransferHash)
+            {
+                // The staged entry is already on the destination volume. Verify it before publishing
+                // it, replacing an existing destination, or removing any part of the source.
+                VerifyCopy(resolvedSource, staged);
             }
             if (existing is { } oldAttributes)
             {
@@ -300,6 +317,60 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
         else
         {
             File.Move(source, destination, overwrite: false);
+        }
+    }
+
+    internal static void VerifyCopy(string source, string destination)
+    {
+        try
+        {
+            VerifyEntry(source, destination);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or CryptographicException)
+        {
+            throw new TransferVerificationException($"SHA-256 doğrulaması başarısız. Kaynak korundu. {ex.Message}", ex);
+        }
+    }
+
+    private static void VerifyEntry(string source, string destination)
+    {
+        const FileAttributes entryType = FileAttributes.Directory | FileAttributes.ReparsePoint;
+        var type = File.GetAttributes(source) & entryType;
+        if (type != (File.GetAttributes(destination) & entryType))
+        {
+            throw new IOException($"Öğe türleri eşleşmiyor: {source}");
+        }
+        if (type.HasFlag(FileAttributes.ReparsePoint))
+        {
+            FileSystemInfo sourceLink = type.HasFlag(FileAttributes.Directory) ? new DirectoryInfo(source) : new FileInfo(source);
+            FileSystemInfo destinationLink = type.HasFlag(FileAttributes.Directory) ? new DirectoryInfo(destination) : new FileInfo(destination);
+            if (sourceLink.LinkTarget is null || sourceLink.LinkTarget != destinationLink.LinkTarget)
+            {
+                throw new IOException($"Sembolik bağlantı eşleşmiyor: {source}");
+            }
+        }
+        else if (type.HasFlag(FileAttributes.Directory))
+        {
+            var entries = new DirectoryInfo(source).GetFileSystemInfos();
+            if (entries.Length != Directory.EnumerateFileSystemEntries(destination).Count())
+            {
+                throw new IOException($"Klasör içerikleri eşleşmiyor: {source}");
+            }
+            foreach (var entry in entries)
+            {
+                VerifyEntry(entry.FullName, Path.Combine(destination, entry.Name));
+            }
+        }
+        else
+        {
+            using var sourceStream = File.OpenRead(source);
+            using var destinationStream = File.OpenRead(destination);
+            var sourceHash = SHA256.HashData(sourceStream);
+            var destinationHash = SHA256.HashData(destinationStream);
+            if (!sourceHash.AsSpan().SequenceEqual(destinationHash))
+            {
+                throw new IOException($"Dosya hash değerleri eşleşmiyor: {source}");
+            }
         }
     }
 

@@ -34,6 +34,62 @@ public sealed class TransferTests : IDisposable
         Assert.DoesNotContain(target.EnumerateFileSystemInfos(), item => item.Name.StartsWith(".dotfileexplorer-", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(EntryTransferOperation.Copy)]
+    [InlineData(EntryTransferOperation.Move)]
+    public async Task VerifiesNestedFilesBeforeCompletingTransfer(EntryTransferOperation operation)
+    {
+        var source = root.CreateSubdirectory("Source");
+        var nested = source.CreateSubdirectory("Nested");
+        nested.CreateSubdirectory("Empty");
+        var file = Path.Combine(nested.FullName, "data.bin");
+        await File.WriteAllBytesAsync(file, [1, 2, 3, 255]);
+        var target = root.CreateSubdirectory("Target");
+        var existing = target.CreateSubdirectory(source.Name);
+        await File.WriteAllTextAsync(Path.Combine(existing.FullName, "old.txt"), "old");
+
+        if (!OperatingSystem.IsWindows())
+        {
+            File.CreateSymbolicLink(Path.Combine(nested.FullName, "link"), "data.bin");
+        }
+
+        var request = new TransferEntryRequest(source.FullName, target.FullName, operation, EntryConflictResolution.Replace)
+        {
+            VerifyTransferHash = true
+        };
+        var result = await handler.HandleAsync(request);
+
+        Assert.Equal(EntryTransferStatus.Completed, result.Status);
+        Assert.Equal(new byte[] { 1, 2, 3, 255 }, await File.ReadAllBytesAsync(Path.Combine(result.DestinationPath, "Nested", "data.bin")));
+        Assert.True(Directory.Exists(Path.Combine(result.DestinationPath, "Nested", "Empty")));
+        Assert.Equal(operation == EntryTransferOperation.Copy, Directory.Exists(source.FullName));
+        Assert.False(File.Exists(Path.Combine(result.DestinationPath, "old.txt")));
+        Assert.Single(target.GetFileSystemInfos());
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Equal("data.bin", new FileInfo(Path.Combine(result.DestinationPath, "Nested", "link")).LinkTarget);
+        }
+    }
+
+    [Fact]
+    public async Task RejectsEqualLengthFilesWithDifferentHashes()
+    {
+        var source = root.CreateSubdirectory("Source").CreateSubdirectory("Nested");
+        var target = root.CreateSubdirectory("Target").CreateSubdirectory("Nested");
+        var file = Path.Combine(source.FullName, "data.bin");
+        var copy = Path.Combine(target.FullName, "data.bin");
+        await File.WriteAllBytesAsync(file, [1, 2, 3]);
+        await File.WriteAllBytesAsync(copy, [1, 2, 4]);
+        File.SetLastWriteTimeUtc(copy, File.GetLastWriteTimeUtc(file));
+
+        var error = Assert.Throws<TransferVerificationException>(() =>
+            TransferEntryHandler.VerifyCopy(source.Parent!.FullName, target.Parent!.FullName));
+
+        Assert.Contains("SHA-256", error.Message);
+        Assert.Contains("hash değerleri eşleşmiyor", error.Message);
+        Assert.Equal(new byte[] { 1, 2, 3 }, await File.ReadAllBytesAsync(file));
+    }
+
     [Fact]
     public async Task ConflictsPreserveExistingEntriesUntilResolved()
     {
@@ -186,8 +242,10 @@ public sealed class TransferTests : IDisposable
         await Assert.ThrowsAsync<IOException>(() => handler.HandleAsync(new(source.FullName, alias, EntryTransferOperation.Copy)));
     }
 
-    [Fact]
-    public async Task BrowserRefreshesSourceTargetAndMovedFolderTabs()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task BrowserRefreshesSourceTargetAndMovedFolderTabs(bool verifyTransferHash)
     {
         var source = root.CreateSubdirectory("Source");
         var target = root.CreateSubdirectory("Target");
@@ -198,6 +256,7 @@ public sealed class TransferTests : IDisposable
         using var provider = services.BuildServiceProvider();
         using var scope = provider.CreateScope();
         var browser = new BrowserViewModel(scope.ServiceProvider.GetRequiredService<IRequestDispatcher>());
+        await browser.ApplySettingsAsync(new() { VerifyTransferHash = verifyTransferHash });
         await browser.OpenDirectoryAsync(source.FullName);
         var sourceTab = browser.ActiveTab;
         await browser.OpenTabAsync(target.FullName);
