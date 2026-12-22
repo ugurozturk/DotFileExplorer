@@ -7,7 +7,7 @@ namespace DotFileExplorer.Presentation;
 public sealed class SettingsViewModel(ExplorerSettings initial)
 {
     public ExplorerSettings Draft { get; set; } = initial;
-    public void Reset() => Draft = new();
+    public void Reset() => Draft = new() { PinnedFolderPaths = Draft.PinnedFolderPaths };
 
     public bool HasValidLocation => Draft.Startup != StartupLocation.Custom ||
         Directory.Exists(Draft.CustomPath);

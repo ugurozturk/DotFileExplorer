@@ -16,6 +16,7 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         this.dispatcher = dispatcher;
         this.store = store;
         Settings = store?.Load() ?? new();
+        PinnedFolders = PinnedFolder.Load(Settings.PinnedFolderPaths);
         ActiveTab = new BrowserTab();
         tabs = [ActiveTab];
         Tabs = new ReadOnlyObservableCollection<BrowserTab>(tabs);
@@ -39,6 +40,97 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
     public bool CanGoForward => !IsBusy && ActiveTab.HasForwardHistory;
 
     public ExplorerSettings Settings { get; private set; }
+    public IReadOnlyList<PinnedFolder> PinnedFolders { get; private set; }
+    public bool HasPinnedFolders => PinnedFolders.Count > 0;
+    public bool IsCurrentFolderPinned => !IsHome && IsFolderPinned(CurrentPath);
+    public bool CanPinCurrentFolder => !IsHome && !IsBusy;
+    public string PinCurrentFolderText => IsCurrentFolderPinned ? "Sabitlemeyi kaldır" : "Sabitle";
+
+    public bool IsFolderPinned(string path) => FindPin(path) >= 0;
+
+    public bool PinFolder(string path, int? insertionIndex = null)
+    {
+        if (IsBusy)
+        {
+            return false;
+        }
+        var normalized = PinnedFolder.NormalizePath(path);
+        if (normalized is null || !Directory.Exists(normalized))
+        {
+            Report("Sabitlemek için erişilebilir bir klasör seçin.");
+            return false;
+        }
+        if (IsFolderPinned(normalized))
+        {
+            return false;
+        }
+        var folders = PinnedFolders.ToList();
+        folders.Insert(Math.Clamp(insertionIndex ?? folders.Count, 0, folders.Count), new PinnedFolder(normalized));
+        return SavePinnedFolders(folders);
+    }
+
+    public bool UnpinFolder(string path)
+    {
+        var index = FindPin(path);
+        if (IsBusy || index < 0)
+        {
+            return false;
+        }
+        var folders = PinnedFolders.ToList();
+        folders.RemoveAt(index);
+        return SavePinnedFolders(folders);
+    }
+
+    // The insertion index identifies a gap in the list before the dragged item is removed.
+    public bool MovePinnedFolder(string path, int insertionIndex)
+    {
+        var index = FindPin(path);
+        if (IsBusy || index < 0)
+        {
+            return false;
+        }
+        insertionIndex = Math.Clamp(insertionIndex, 0, PinnedFolders.Count);
+        if (insertionIndex == index || insertionIndex == index + 1)
+        {
+            return false;
+        }
+        var folders = PinnedFolders.ToList();
+        var folder = folders[index];
+        folders.RemoveAt(index);
+        folders.Insert(insertionIndex > index ? insertionIndex - 1 : insertionIndex, folder);
+        return SavePinnedFolders(folders);
+    }
+
+    private int FindPin(string path)
+    {
+        var normalized = PinnedFolder.NormalizePath(path);
+        for (var i = 0; i < PinnedFolders.Count; i++)
+        {
+            if (PinnedFolder.PathComparer.Equals(PinnedFolders[i].FullPath, normalized))
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private bool SavePinnedFolders(List<PinnedFolder> folders)
+    {
+        var settings = Settings with { PinnedFolderPaths = Array.AsReadOnly(folders.Select(folder => folder.FullPath).ToArray()) };
+        try
+        {
+            store?.Save(settings);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Report("Sabitlenen klasörler kaydedilemedi.");
+            return false;
+        }
+        Settings = settings;
+        PinnedFolders = folders.AsReadOnly();
+        NotifyStateChanged();
+        return true;
+    }
 
     public async Task InitializeAsync()
     {
@@ -108,6 +200,7 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         {
             throw new InvalidOperationException("Klasör işlemleri devam ediyor.");
         }
+        settings = settings with { PinnedFolderPaths = Settings.PinnedFolderPaths };
         if (settings.Startup == StartupLocation.LastFolder && !IsHome)
         {
             settings = settings with { LastPath = CurrentPath };

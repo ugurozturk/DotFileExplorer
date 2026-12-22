@@ -366,6 +366,121 @@ public sealed class BrowsingTests : IDisposable
         Assert.False(browser.IsBusy);
     }
 
+    [Fact]
+    public async Task DefaultPinsLoadFromOldSettingsAndAnEmptyListStaysEmpty()
+    {
+        var store = new JsonSettingsService(root.FullName);
+        await File.WriteAllTextAsync(Path.Combine(root.FullName, "settings.json"), "{\"Startup\":0}");
+        var browser = new BrowserViewModel(Dispatcher, store);
+        var expected = new[]
+        {
+            Environment.SpecialFolder.DesktopDirectory,
+            Environment.SpecialFolder.MyDocuments,
+            Environment.SpecialFolder.UserProfile
+        }.Select(folder => Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify))
+            .Where(path => path.Length > 0).Select(path => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path)))
+            .Distinct(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+        Assert.Equal(expected, browser.PinnedFolders.Select(folder => folder.FullPath));
+
+        foreach (var pin in browser.PinnedFolders)
+        {
+            Assert.True(browser.UnpinFolder(pin.FullPath));
+        }
+        Assert.Empty(browser.PinnedFolders);
+        Assert.Empty(new BrowserViewModel(Dispatcher, store).PinnedFolders);
+        Assert.Empty(store.Load().PinnedFolderPaths!);
+    }
+
+    [Fact]
+    public async Task PinsShareOneOrderAcrossTabsAndSurviveSettingsChangesAndRestart()
+    {
+        var first = root.CreateSubdirectory("First").FullName;
+        var second = root.CreateSubdirectory("Second").FullName;
+        var third = root.CreateSubdirectory("Third").FullName;
+        var store = new JsonSettingsService(root.FullName);
+        store.Save(new() { PinnedFolderPaths = [] });
+        var browser = new BrowserViewModel(Dispatcher, store);
+
+        await browser.OpenDirectoryAsync(first);
+        Assert.False(browser.IsCurrentFolderPinned);
+        Assert.True(browser.PinFolder(first));
+        Assert.True(browser.IsCurrentFolderPinned);
+        Assert.False(browser.PinFolder(first + Path.DirectorySeparatorChar));
+        Assert.True(browser.PinFolder(second));
+        Assert.True(browser.PinFolder(third, 1));
+        Assert.Equal([first, third, second], browser.PinnedFolders.Select(folder => folder.FullPath));
+        Assert.True(browser.MovePinnedFolder(first, 3));
+        Assert.True(browser.MovePinnedFolder(first, 0));
+        Assert.False(browser.MovePinnedFolder(first, 1));
+
+        await browser.OpenTabAsync(second);
+        Assert.True(browser.IsCurrentFolderPinned);
+        Assert.True(browser.UnpinFolder(first));
+        browser.SelectTab(browser.Tabs[0]);
+        Assert.False(browser.IsCurrentFolderPinned);
+        Assert.True(browser.PinFolder(first));
+
+        var draft = new SettingsViewModel(browser.Settings);
+        draft.Reset();
+        await browser.ApplySettingsAsync(draft.Draft with { Startup = StartupLocation.LastFolder });
+        await browser.OpenDirectoryAsync(third);
+        var restored = new BrowserViewModel(Dispatcher, store);
+        await restored.InitializeAsync();
+        Assert.Equal([third, second, first], restored.PinnedFolders.Select(folder => folder.FullPath));
+        Assert.Equal(["Third", "Second", "First"], restored.PinnedFolders.Select(folder => folder.Name));
+        Assert.Equal(third, restored.CurrentPath);
+        Assert.True(restored.IsCurrentFolderPinned);
+    }
+
+    [Fact]
+    public async Task MissingPinsRemainRemovableAndFilesCannotBePinned()
+    {
+        var child = root.CreateSubdirectory("Child");
+        var file = Path.Combine(root.FullName, "file.txt");
+        await File.WriteAllTextAsync(file, "");
+        var store = new JsonSettingsService(root.FullName);
+        store.Save(new() { PinnedFolderPaths = [] });
+        var browser = new BrowserViewModel(Dispatcher, store);
+        Assert.False(browser.PinFolder(file));
+        Assert.False(browser.PinFolder("relative"));
+        Assert.False(browser.PinFolder(Path.Combine(root.FullName, "missing")));
+        Assert.Empty(browser.PinnedFolders);
+        Assert.True(browser.PinFolder(child.FullName));
+
+        child.Delete();
+        var restored = new BrowserViewModel(Dispatcher, store);
+        Assert.Equal(child.FullName, Assert.Single(restored.PinnedFolders).FullPath);
+        await restored.OpenDirectoryAsync(root.FullName);
+        await restored.OpenDirectoryAsync(child.FullName);
+        Assert.Equal(root.FullName, restored.CurrentPath);
+        Assert.Equal("Klasör bulunamadı.", restored.Status);
+        Assert.True(restored.UnpinFolder(child.FullName));
+        Assert.Empty(store.Load().PinnedFolderPaths!);
+    }
+
+    [Fact]
+    public void FailedPinChangesPreserveThePreviousList()
+    {
+        var first = root.CreateSubdirectory("First").FullName;
+        var second = root.CreateSubdirectory("Second").FullName;
+        var third = root.CreateSubdirectory("Third").FullName;
+        var store = new FailingSettingsService(new() { PinnedFolderPaths = [first, second] });
+        var browser = new BrowserViewModel(Dispatcher, store);
+
+        Assert.False(browser.PinFolder(third));
+        Assert.False(browser.UnpinFolder(first));
+        Assert.False(browser.MovePinnedFolder(first, 2));
+        Assert.Equal([first, second], browser.PinnedFolders.Select(folder => folder.FullPath));
+        Assert.Equal([first, second], browser.Settings.PinnedFolderPaths);
+        Assert.Equal("Sabitlenen klasörler kaydedilemedi.", browser.Status);
+    }
+
+    private sealed class FailingSettingsService(ExplorerSettings settings) : ISettingsService
+    {
+        public ExplorerSettings Load() => settings;
+        public void Save(ExplorerSettings settings) => throw new IOException();
+    }
+
     private sealed class DelayedListingDispatcher(IRequestDispatcher inner, string path) : IRequestDispatcher
     {
         private readonly TaskCompletionSource release = new(TaskCreationOptions.RunContinuationsAsynchronously);
