@@ -106,6 +106,12 @@ public sealed partial class MainWindow : Window
 
     private async void OnListKeyDown(object? sender, KeyEventArgs args)
     {
+        if (args.Key == Key.F2 && args.KeyModifiers == KeyModifiers.None)
+        {
+            args.Handled = true;
+            await ShowRenameAsync();
+            return;
+        }
         if (args.Key == Key.Enter && sender is ListBox { SelectedItem: DirectoryEntry { IsDirectory: true } entry })
         {
             args.Handled = true;
@@ -225,9 +231,44 @@ public sealed partial class MainWindow : Window
                 }
             };
             menu.Items.Add(new Separator());
+            var rename = new MenuItem { Header = "Yeniden adlandır", InputGesture = new KeyGesture(Key.F2) };
+            rename.Click += async (_, _) =>
+            {
+                if (Browser.ActiveTab == tab && Browser.CurrentPath == parent)
+                {
+                    await ShowRenameAsync();
+                }
+            };
+            menu.Items.Add(rename);
             menu.Items.Add(copy);
         }
         menu.Open(EntryList);
+    }
+
+    private async Task ShowRenameAsync()
+    {
+        if (Browser.IsHome || !Browser.CanApplySettings || EntryList.SelectedItems is not { Count: > 0 } selection)
+        {
+            return;
+        }
+        var selected = selection.OfType<DirectoryEntry>().ToHashSet();
+        var entries = Browser.Entries.Where(selected.Contains).ToArray();
+        if (entries.Length == 0)
+        {
+            return;
+        }
+        var dialog = new RenameWindow(Browser, entries);
+        await dialog.ShowDialog(this);
+        if (dialog.Changes.Count > 0)
+        {
+            var names = dialog.Changes.Select(x => x.Target).ToHashSet(StringComparer.Ordinal);
+            EntryList.SelectedItems?.Clear();
+            foreach (var entry in Browser.Entries.Where(x => names.Contains(x.Name)))
+            {
+                EntryList.SelectedItems?.Add(entry);
+            }
+            EntryList.Focus();
+        }
     }
 
     private async Task ShowCreateDialogAsync(bool folder, BrowserTab tab, string parent)
