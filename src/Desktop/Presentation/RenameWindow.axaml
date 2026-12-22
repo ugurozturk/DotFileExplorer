@@ -1,0 +1,100 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:DotFileExplorer.Presentation"
+        x:Class="DotFileExplorer.Presentation.RenameWindow"
+        Title="Toplu yeniden adlandır" Width="840" Height="590" MinWidth="720" MinHeight="480"
+        WindowStartupLocation="CenterOwner" RequestedThemeVariant="Dark" Background="#2C2D31">
+  <Grid Margin="24,20" RowDefinitions="Auto,*,Auto,Auto">
+    <StackPanel x:Name="Editor" Spacing="12">
+      <StackPanel x:Name="Single" Spacing="6">
+        <TextBlock Text="Yeni ad" FontWeight="SemiBold"/>
+        <TextBox x:Name="Exact"/>
+      </StackPanel>
+      <StackPanel x:Name="Rules" Spacing="12">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+          <StackPanel Spacing="6">
+            <TextBlock Text="İşlem" FontWeight="SemiBold"/>
+            <ComboBox x:Name="Mode" SelectedIndex="0" HorizontalAlignment="Stretch">
+              <ComboBoxItem>Bul ve değiştir</ComboBoxItem>
+              <ComboBoxItem>Metin ekle</ComboBoxItem>
+              <ComboBoxItem>Numaralandır</ComboBoxItem>
+              <ComboBoxItem>Harf biçimi</ComboBoxItem>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="6">
+            <TextBlock Text="Uygulanacak bölüm" FontWeight="SemiBold"/>
+            <ComboBox x:Name="Part" SelectedIndex="0" HorizontalAlignment="Stretch">
+              <ComboBoxItem>Yalnızca ad</ComboBoxItem>
+              <ComboBoxItem>Yalnızca uzantı</ComboBoxItem>
+              <ComboBoxItem>Uzantı dahil tam ad</ComboBoxItem>
+            </ComboBox>
+          </StackPanel>
+        </Grid>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+          <TextBox x:Name="Find" Watermark="Bul"/>
+          <TextBox x:Name="Replacement" Grid.Column="1" Watermark="Değiştir • Boş bırakırsanız eşleşen metin silinir"/>
+          <TextBox x:Name="Addition" Watermark="Eklenecek metin"/>
+          <TextBox x:Name="Common" Watermark="Ortak ad • Boşsa mevcut ad kullanılır"/>
+          <ComboBox x:Name="InsertPosition" Grid.Column="1" SelectedIndex="0" HorizontalAlignment="Stretch">
+            <ComboBoxItem>Sona ekle</ComboBoxItem>
+            <ComboBoxItem>Başa ekle</ComboBoxItem>
+          </ComboBox>
+          <ComboBox x:Name="LetterCase" SelectedIndex="0" HorizontalAlignment="Stretch">
+            <ComboBoxItem>BÜYÜK HARF</ComboBoxItem>
+            <ComboBoxItem>küçük harf</ComboBoxItem>
+            <ComboBoxItem>İlk Harfleri Büyüt</ComboBoxItem>
+          </ComboBox>
+        </Grid>
+        <StackPanel x:Name="Options" Orientation="Horizontal" Spacing="20">
+          <CheckBox x:Name="MatchCase" Content="Büyük/küçük harfe duyarlı"/>
+          <CheckBox x:Name="UseRegex" Content="Düzenli ifade (Regex)" ToolTip.Tip="Yakalama grupları için $1, $2 kullanın."/>
+        </StackPanel>
+        <StackPanel x:Name="Numbers" Orientation="Horizontal" Spacing="10">
+          <TextBlock Text="Başlangıç" VerticalAlignment="Center"/>
+          <NumericUpDown x:Name="StartNumber" Minimum="0" Maximum="2147483647" Value="1" Width="144" FormatString="0"/>
+          <TextBlock Text="Basamak" VerticalAlignment="Center"/>
+          <NumericUpDown x:Name="Digits" Minimum="1" Maximum="10" Value="3" Width="92" FormatString="0"/>
+          <TextBlock Text="Ayraç" VerticalAlignment="Center"/>
+          <TextBox x:Name="SeparatorText" Text="_" Width="110"/>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+    <Border Grid.Row="1" x:Name="PreviewPanel" Margin="0,18,0,0" Background="#212226" CornerRadius="6" ClipToBounds="True">
+      <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="40,*,*,166" Background="#383A40" Height="40" Margin="12,0">
+          <CheckBox x:Name="SelectAll" IsChecked="True" AutomationProperties.Name="Tümünü seç"/>
+          <TextBlock Grid.Column="1" Text="Mevcut ad" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="2" Text="Yeni ad" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="3" Text="Durum" VerticalAlignment="Center"/>
+        </Grid>
+        <ListBox Grid.Row="1" x:Name="Rows" Background="Transparent" BorderThickness="0" Padding="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem">
+              <Setter Property="Padding" Value="12,2"/>
+              <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            </Style>
+          </ListBox.Styles>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="local:RenameRow">
+              <Grid ColumnDefinitions="40,*,*,166">
+                <CheckBox IsChecked="{Binding Included, Mode=TwoWay}" AutomationProperties.Name="{Binding Entry.Name}"/>
+                <TextBlock Grid.Column="1" Text="{Binding Entry.Name}" ToolTip.Tip="{Binding Entry.Name}" Margin="0,0,10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Grid.Column="2" Text="{Binding Target}" ToolTip.Tip="{Binding Target}" Margin="0,0,10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Grid.Column="3" Text="{Binding Status}" Foreground="{Binding Color}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+    </Border>
+    <ScrollViewer Grid.Row="2" MaxHeight="90" Margin="0,12,0,0">
+      <TextBlock x:Name="Message" TextWrapping="Wrap" Foreground="LightSalmon"/>
+    </ScrollViewer>
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" Margin="0,8,0,0">
+      <TextBlock x:Name="Summary" VerticalAlignment="Center" TextWrapping="Wrap"/>
+      <Button Grid.Column="1" x:Name="Cancel" Content="İptal" IsCancel="True"/>
+      <Button Grid.Column="2" x:Name="Apply" Content="Yeniden adlandır" IsDefault="True" Classes="accent" IsEnabled="False"/>
+    </Grid>
+  </Grid>
+</Window>

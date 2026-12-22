@@ -349,10 +349,51 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         }
     }
 
-    private void RelocateFolder(string source, string destination)
+    public async Task<RenameResult> RenameAsync(RenameEntriesRequest request)
     {
-        string Relocate(string path) => TransferPaths.Contains(source, path)
-            ? Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetRelativePath(source, path), destination)) : path;
+        ArgumentNullException.ThrowIfNull(request);
+        if (!CanApplySettings || IsHome || !TransferPaths.Same(CurrentPath, request.Parent))
+        {
+            return new([], "Klasör değişti veya meşgul.");
+        }
+        IsTransferring = true;
+        NotifyStateChanged();
+        try
+        {
+            var result = await dispatcher.DispatchAsync(request);
+            var folders = result.Changes.Where(x => x.IsDirectory)
+                .Select(x => (Source: Path.Combine(request.Parent, x.Name), Destination: Path.Combine(request.Parent, x.Target)))
+                .ToArray();
+            if (folders.Length > 0)
+            {
+                RelocateFolders(folders);
+            }
+            await RefreshTransferLocationsAsync(folders.Select(x => x.Destination).ToArray(), request.Parent);
+            Report(result.Error ?? $"{result.Changes.Count} öğe yeniden adlandırıldı.");
+            return result;
+        }
+        finally
+        {
+            IsTransferring = false;
+            NotifyStateChanged();
+        }
+    }
+
+    private void RelocateFolder(string source, string destination) => RelocateFolders([(source, destination)]);
+
+    private void RelocateFolders((string Source, string Destination)[] folders)
+    {
+        string Relocate(string path)
+        {
+            foreach (var (source, destination) in folders)
+            {
+                if (TransferPaths.Contains(source, path))
+                {
+                    return Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetRelativePath(source, path), destination));
+                }
+            }
+            return path;
+        }
         foreach (var tab in tabs)
         {
             tab.Relocate(Relocate);
