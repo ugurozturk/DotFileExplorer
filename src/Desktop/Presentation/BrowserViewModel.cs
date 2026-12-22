@@ -1,53 +1,144 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using DotFileExplorer.Core.Browsing;
 using UO.Mediator.Dispatching;
 
 namespace DotFileExplorer.Presentation;
 
-public sealed class BrowserViewModel(IRequestDispatcher dispatcher, ISettingsService? store = null) : INotifyPropertyChanged
+public sealed class BrowserViewModel : INotifyPropertyChanged
 {
+    private readonly IRequestDispatcher dispatcher;
+    private readonly ISettingsService? store;
+    private readonly ObservableCollection<BrowserTab> tabs;
+
+    public BrowserViewModel(IRequestDispatcher dispatcher, ISettingsService? store = null)
+    {
+        this.dispatcher = dispatcher;
+        this.store = store;
+        Settings = store?.Load() ?? new();
+        ActiveTab = new BrowserTab();
+        tabs = [ActiveTab];
+        Tabs = new ReadOnlyObservableCollection<BrowserTab>(tabs);
+    }
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public string CurrentPath { get; private set; } = string.Empty;
-    public bool IsHome => CurrentPath.Length == 0;
-    public string Location => IsHome ? "Başlangıç" : CurrentPath;
-    public string FolderName => IsHome ? "Başlangıç" : Path.GetFileName(Path.TrimEndingDirectorySeparator(CurrentPath)) is { Length: > 0 } name
-        ? name
-        : CurrentPath;
+    public ReadOnlyObservableCollection<BrowserTab> Tabs { get; }
+    public BrowserTab ActiveTab { get; private set; }
+    public string CurrentPath => ActiveTab.CurrentPath;
+    public bool IsHome => ActiveTab.IsHome;
+    public string Location => ActiveTab.Location;
+    public string FolderName => ActiveTab.FolderName;
+    public IReadOnlyList<DirectoryEntry> Entries => ActiveTab.Entries;
+    public string Status => ActiveTab.Status;
+    public bool IsBusy => IsApplyingSettings || ActiveTab.IsBusy;
+    public bool IsApplyingSettings { get; private set; }
+    public bool CanApplySettings => !IsApplyingSettings && tabs.All(tab => !tab.IsBusy);
+    public bool CanGoUp => !IsBusy && !IsHome && Directory.GetParent(CurrentPath) is not null;
+    public bool CanGoBack => !IsBusy && ActiveTab.HasBackHistory;
+    public bool CanGoForward => !IsBusy && ActiveTab.HasForwardHistory;
 
-    public IReadOnlyList<DirectoryEntry> Entries { get; private set; } = [];
-    public string Status { get; private set; } = string.Empty;
-    public bool IsBusy { get; private set; }
-    public bool CanGoUp => !IsBusy && CurrentPath.Length > 0 && Directory.GetParent(CurrentPath) is not null;
-
-    public ExplorerSettings Settings { get; private set; } = store?.Load() ?? new();
+    public ExplorerSettings Settings { get; private set; }
 
     public async Task InitializeAsync()
     {
         if (Settings.ResolvePath() is { Length: > 0 } path && Path.IsPathFullyQualified(path))
         {
-            await OpenDirectoryAsync(path);
+            await NavigateAsync(ActiveTab, path, NavigationKind.Initial);
         }
     }
 
-    public Task RefreshAsync() => IsHome ? Task.CompletedTask : OpenDirectoryAsync(CurrentPath);
+    public void SelectTab(BrowserTab tab)
+    {
+        if (IsApplyingSettings || ActiveTab == tab || !tabs.Contains(tab))
+        {
+            return;
+        }
+        ActiveTab = tab;
+        RememberLastFolder(tab);
+        NotifyStateChanged(tab);
+    }
+
+    public void CycleTab(bool backwards)
+    {
+        var index = tabs.IndexOf(ActiveTab);
+        SelectTab(tabs[(index + (backwards ? tabs.Count - 1 : 1)) % tabs.Count]);
+    }
+
+    public async Task OpenTabAsync(string? path = null)
+    {
+        if (IsApplyingSettings)
+        {
+            return;
+        }
+        var tab = new BrowserTab();
+        tabs.Add(tab);
+        SelectTab(tab);
+        if (path is not null)
+        {
+            await NavigateAsync(tab, path, NavigationKind.Initial);
+        }
+    }
+
+    public void CloseTab(BrowserTab tab)
+    {
+        if (IsApplyingSettings || !tabs.Contains(tab))
+        {
+            return;
+        }
+        if (tabs.Count == 1)
+        {
+            tabs.Add(new BrowserTab());
+        }
+        if (ActiveTab == tab)
+        {
+            var index = tabs.IndexOf(tab);
+            SelectTab(tabs[index < tabs.Count - 1 ? index + 1 : index - 1]);
+        }
+        tabs.Remove(tab);
+        NotifyStateChanged();
+    }
+
+    public Task RefreshAsync() => IsHome || IsBusy ? Task.CompletedTask : NavigateAsync(ActiveTab, CurrentPath);
 
     public async Task ApplySettingsAsync(ExplorerSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        if (!CanApplySettings)
+        {
+            throw new InvalidOperationException("Klasör işlemleri devam ediyor.");
+        }
         if (settings.Startup == StartupLocation.LastFolder && !IsHome)
         {
             settings = settings with { LastPath = CurrentPath };
         }
         store?.Save(settings);
         Settings = settings;
-        await RefreshAsync();
+        IsApplyingSettings = true;
+        NotifyStateChanged();
+        try
+        {
+            foreach (var tab in tabs)
+            {
+                if (!tab.IsHome)
+                {
+                    await NavigateAsync(tab, tab.CurrentPath);
+                }
+            }
+        }
+        finally
+        {
+            IsApplyingSettings = false;
+            NotifyStateChanged();
+        }
     }
 
-    public void Report(string message)
+    public void Report(string message) => Report(ActiveTab, message);
+
+    internal void Report(BrowserTab tab, string message)
     {
-        Status = message;
-        NotifyStateChanged();
+        tab.Status = message;
+        NotifyStateChanged(tab);
     }
 
     public async Task<string?> CreateAsync(string name, bool folder)
@@ -56,22 +147,22 @@ public sealed class BrowserViewModel(IRequestDispatcher dispatcher, ISettingsSer
         {
             return null;
         }
-        IsBusy = true;
-        NotifyStateChanged();
-        string path;
+        var tab = ActiveTab;
+        tab.IsBusy = true;
+        NotifyStateChanged(tab);
         try
         {
-            path = folder
-                ? await dispatcher.DispatchAsync(new CreateDirectoryRequest(CurrentPath, name))
-                : await dispatcher.DispatchAsync(new CreateTextFileRequest(CurrentPath, name));
+            var path = folder
+                ? await dispatcher.DispatchAsync(new CreateDirectoryRequest(tab.CurrentPath, name))
+                : await dispatcher.DispatchAsync(new CreateTextFileRequest(tab.CurrentPath, name));
+            await ReadLocationAsync(tab, tab.CurrentPath, NavigationKind.Visit);
+            return path;
         }
         finally
         {
-            IsBusy = false;
-            NotifyStateChanged();
+            tab.IsBusy = false;
+            NotifyStateChanged(tab);
         }
-        await RefreshAsync();
-        return path;
     }
 
     public void ShowHome()
@@ -80,69 +171,107 @@ public sealed class BrowserViewModel(IRequestDispatcher dispatcher, ISettingsSer
         {
             return;
         }
-
-        CurrentPath = string.Empty;
-        Entries = [];
-        Status = string.Empty;
-        NotifyStateChanged();
+        var tab = ActiveTab;
+        tab.Navigate(null, NavigationKind.Visit);
+        tab.Entries = [];
+        tab.Status = string.Empty;
+        NotifyStateChanged(tab);
     }
 
     public Task GoUpAsync() => CanGoUp
         ? OpenDirectoryAsync(Directory.GetParent(CurrentPath)!.FullName)
         : Task.CompletedTask;
 
-    public async Task OpenDirectoryAsync(string path)
+    public Task GoBackAsync() => CanGoBack
+        ? NavigateAsync(ActiveTab, ActiveTab.BackPath, NavigationKind.Back)
+        : Task.CompletedTask;
+
+    public Task GoForwardAsync() => CanGoForward
+        ? NavigateAsync(ActiveTab, ActiveTab.ForwardPath, NavigationKind.Forward)
+        : Task.CompletedTask;
+
+    public Task OpenDirectoryAsync(string path) => IsBusy
+        ? Task.CompletedTask
+        : NavigateAsync(ActiveTab, path);
+
+    private async Task NavigateAsync(BrowserTab tab, string? path, NavigationKind kind = NavigationKind.Visit)
     {
-        if (IsBusy)
+        if (tab.IsBusy)
         {
             return;
         }
-
-        IsBusy = true;
-        Status = "Klasör okunuyor…";
-        NotifyStateChanged();
+        tab.IsBusy = true;
+        NotifyStateChanged(tab);
         try
         {
-            var entries = await dispatcher.DispatchAsync(new ListDirectoryRequest(path, Settings.Listing));
-            CurrentPath = path;
-            Entries = entries;
-            Status = entries.Count == 0 ? "Bu klasör boş." : $"{entries.Count} öğe";
-            if (Settings.Startup == StartupLocation.LastFolder && Settings.LastPath != path)
-            {
-                Settings = Settings with { LastPath = path };
-                try
-                {
-                    store?.Save(Settings);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    Status = "Son klasör kaydedilemedi.";
-                }
-            }
-        }
-        catch (ArgumentException)
-        {
-            Status = "Klasör yolu geçersiz.";
-        }
-        catch (UnauthorizedAccessException)
-        {
-            Status = "Klasöre erişim izni yok.";
-        }
-        catch (DirectoryNotFoundException)
-        {
-            Status = "Klasör bulunamadı.";
-        }
-        catch (IOException)
-        {
-            Status = "Klasör okunamadı.";
+            await ReadLocationAsync(tab, path, kind);
         }
         finally
         {
-            IsBusy = false;
-            NotifyStateChanged();
+            tab.IsBusy = false;
+            NotifyStateChanged(tab);
         }
     }
 
-    private void NotifyStateChanged() =>
+    private async Task ReadLocationAsync(BrowserTab tab, string? path, NavigationKind kind)
+    {
+        if (path is null)
+        {
+            tab.Navigate(null, kind);
+            tab.Entries = [];
+            tab.Status = string.Empty;
+            return;
+        }
+
+        tab.Status = "Klasör okunuyor…";
+        NotifyStateChanged(tab);
+        try
+        {
+            var entries = await dispatcher.DispatchAsync(new ListDirectoryRequest(path, Settings.Listing));
+            tab.Navigate(path, kind);
+            tab.Entries = entries;
+            tab.Status = entries.Count == 0 ? "Bu klasör boş." : $"{entries.Count} öğe";
+            RememberLastFolder(tab);
+        }
+        catch (ArgumentException)
+        {
+            tab.Status = "Klasör yolu geçersiz.";
+        }
+        catch (UnauthorizedAccessException)
+        {
+            tab.Status = "Klasöre erişim izni yok.";
+        }
+        catch (DirectoryNotFoundException)
+        {
+            tab.Status = "Klasör bulunamadı.";
+        }
+        catch (IOException)
+        {
+            tab.Status = "Klasör okunamadı.";
+        }
+    }
+
+    private void RememberLastFolder(BrowserTab tab)
+    {
+        if (tab != ActiveTab || tab.IsHome || Settings.Startup != StartupLocation.LastFolder ||
+            Settings.LastPath == tab.CurrentPath)
+        {
+            return;
+        }
+        Settings = Settings with { LastPath = tab.CurrentPath };
+        try
+        {
+            store?.Save(Settings);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            tab.Status = "Son klasör kaydedilemedi.";
+        }
+    }
+
+    private void NotifyStateChanged(BrowserTab? tab = null)
+    {
+        tab?.NotifyStateChanged();
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
+    }
 }

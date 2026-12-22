@@ -14,9 +14,44 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         Opened += async (_, _) => await Browser.InitializeAsync();
+        AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
+        TabList.AddHandler(PointerPressedEvent, OnTabPointerPressed, RoutingStrategies.Tunnel);
     }
 
     private BrowserViewModel Browser => (BrowserViewModel)DataContext!;
+
+    private async void OnNewTab(object? sender, RoutedEventArgs args) => await Browser.OpenTabAsync();
+
+    private void OnNextTab(object? sender, EventArgs args) => Browser.CycleTab(backwards: false);
+
+    private void OnPreviousTab(object? sender, EventArgs args) => Browser.CycleTab(backwards: true);
+
+    private void OnTabSelected(object? sender, SelectionChangedEventArgs args)
+    {
+        if (sender is ListBox { SelectedItem: BrowserTab tab } && DataContext is BrowserViewModel browser)
+        {
+            browser.SelectTab(tab);
+        }
+    }
+
+    private void OnCloseTab(object? sender, RoutedEventArgs args)
+    {
+        if (sender is Button { DataContext: BrowserTab tab })
+        {
+            args.Handled = true;
+            Browser.CloseTab(tab);
+        }
+    }
+
+    private void OnTabPointerPressed(object? sender, PointerPressedEventArgs args)
+    {
+        if (args.GetCurrentPoint(TabList).Properties.PointerUpdateKind == PointerUpdateKind.MiddleButtonPressed &&
+            (args.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext is BrowserTab tab)
+        {
+            args.Handled = true;
+            Browser.CloseTab(tab);
+        }
+    }
 
     private void OnHomeClick(object? sender, RoutedEventArgs args) => Browser.ShowHome();
 
@@ -43,6 +78,10 @@ public sealed partial class MainWindow : Window
 
     private async void OnGoUp(object? sender, RoutedEventArgs args) => await Browser.GoUpAsync();
 
+    private async void OnGoBack(object? sender, RoutedEventArgs args) => await Browser.GoBackAsync();
+
+    private async void OnGoForward(object? sender, RoutedEventArgs args) => await Browser.GoForwardAsync();
+
     private async void OnEntryDoubleTapped(object? sender, TappedEventArgs args)
     {
         if (sender is Grid { DataContext: DirectoryEntry { IsDirectory: true } entry })
@@ -61,13 +100,41 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    protected override async void OnKeyDown(KeyEventArgs e)
+    private async void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
-        base.OnKeyDown(e);
-        if (!e.Handled && e.Key == Key.F5 && !Browser.IsHome)
+        if (e.Handled)
         {
-            e.Handled = true;
-            await Browser.RefreshAsync();
+            return;
+        }
+        var command = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
+        var navigation = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Alt;
+        switch (e.Key, e.KeyModifiers)
+        {
+            case (Key.T, var modifiers) when modifiers == command:
+                e.Handled = true;
+                await Browser.OpenTabAsync();
+                break;
+            case (Key.W, var modifiers) when modifiers == command:
+                e.Handled = true;
+                Browser.CloseTab(Browser.ActiveTab);
+                break;
+            case (Key.Tab, KeyModifiers.Control):
+            case (Key.Tab, KeyModifiers.Control | KeyModifiers.Shift):
+                e.Handled = true;
+                Browser.CycleTab(e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+                break;
+            case (Key.Left, var modifiers) when modifiers == navigation:
+                e.Handled = true;
+                await Browser.GoBackAsync();
+                break;
+            case (Key.Right, var modifiers) when modifiers == navigation:
+                e.Handled = true;
+                await Browser.GoForwardAsync();
+                break;
+            case (Key.F5, KeyModifiers.None):
+                e.Handled = true;
+                await Browser.RefreshAsync();
+                break;
         }
     }
 
@@ -81,21 +148,36 @@ public sealed partial class MainWindow : Window
             return;
         }
         args.Handled = true;
+        var tab = Browser.ActiveTab;
+        var parent = tab.CurrentPath;
         var entry = args.TryGetPosition(EntryList, out _)
             ? (args.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext as DirectoryEntry
             : EntryList.SelectedItem as DirectoryEntry;
         EntryList.SelectedItem = entry;
 
         var refresh = new MenuItem { Header = "Yenile", InputGesture = new KeyGesture(Key.F5) };
-        refresh.Click += async (_, _) => await Browser.RefreshAsync();
+        refresh.Click += async (_, _) =>
+        {
+            if (Browser.ActiveTab == tab && Browser.CurrentPath == parent)
+            {
+                await Browser.RefreshAsync();
+            }
+        };
         var folder = new MenuItem { Header = "Klasör" };
         var file = new MenuItem { Header = "Metin dosyası" };
-        folder.Click += async (_, _) => await ShowCreateDialogAsync(true);
-        file.Click += async (_, _) => await ShowCreateDialogAsync(false);
+        folder.Click += async (_, _) => await ShowCreateDialogAsync(true, tab, parent);
+        file.Click += async (_, _) => await ShowCreateDialogAsync(false, tab, parent);
         var menu = new ContextMenu
         {
             Items = { refresh, new Separator(), new MenuItem { Header = "Yeni", Items = { folder, file } } }
         };
+        if (entry is { IsDirectory: true })
+        {
+            var openTab = new MenuItem { Header = "Yeni sekmede aç" };
+            openTab.Click += async (_, _) => await Browser.OpenTabAsync(entry.FullPath);
+            menu.Items.Insert(0, new Separator());
+            menu.Items.Insert(0, openTab);
+        }
         if (entry != null)
         {
             var copy = new MenuItem { Header = "Yolu kopyala" };
@@ -105,16 +187,16 @@ public sealed partial class MainWindow : Window
                 {
                     if (Clipboard == null)
                     {
-                        Browser.Report("Panoya erişilemiyor.");
+                        Browser.Report(tab, "Panoya erişilemiyor.");
                         return;
                     }
                     await Clipboard.SetTextAsync(entry.FullPath);
-                    Browser.Report("Yol kopyalandı.");
+                    Browser.Report(tab, "Yol kopyalandı.");
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException
                     or System.Runtime.InteropServices.ExternalException or NotSupportedException)
                 {
-                    Browser.Report("Yol kopyalanamadı.");
+                    Browser.Report(tab, "Yol kopyalanamadı.");
                 }
             };
             menu.Items.Add(new Separator());
@@ -123,11 +205,14 @@ public sealed partial class MainWindow : Window
         menu.Open(EntryList);
     }
 
-    private async Task ShowCreateDialogAsync(bool folder)
+    private async Task ShowCreateDialogAsync(bool folder, BrowserTab tab, string parent)
     {
-        var parent = Browser.CurrentPath;
+        if (Browser.IsBusy || Browser.ActiveTab != tab || Browser.CurrentPath != parent)
+        {
+            return;
+        }
         var name = await Task.Run(() => EntryNames.Suggest(parent, folder));
-        if (Browser.IsBusy || Browser.CurrentPath != parent || !IsVisible)
+        if (Browser.IsBusy || Browser.ActiveTab != tab || Browser.CurrentPath != parent || !IsVisible)
         {
             return;
         }
@@ -163,6 +248,11 @@ public sealed partial class MainWindow : Window
         cancel.Click += (_, _) => dialog.Close();
         create.Click += async (_, _) =>
         {
+            if (Browser.ActiveTab != tab || Browser.CurrentPath != parent || Browser.IsBusy)
+            {
+                dialog.Close();
+                return;
+            }
             try
             {
                 dialog.IsEnabled = false;
@@ -182,7 +272,8 @@ public sealed partial class MainWindow : Window
                 input.Focus();
             }
         };
-        if (await dialog.ShowDialog<string?>(this) is { } path &&
+        if (await dialog.ShowDialog<string?>(this) is { } path && Browser.ActiveTab == tab &&
+            Browser.CurrentPath == parent &&
             Browser.Entries.FirstOrDefault(e => e.FullPath == path) is { } entry)
         {
             EntryList.SelectedItem = entry;
