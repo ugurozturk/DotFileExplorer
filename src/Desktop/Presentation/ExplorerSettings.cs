@@ -12,6 +12,8 @@ public sealed record ExplorerSettings
     public string? LastPath { get; init; }
     public ListingOptions Listing { get; init; } = new();
     public bool VerifyTransferHash { get; init; }
+    public bool CheckForUpdatesOnStartup { get; init; }
+    public bool IncludePrereleaseUpdates { get; init; } = true;
     public IReadOnlyList<string>? PinnedFolderPaths { get; init; }
 
     public string? ResolvePath() => Startup switch

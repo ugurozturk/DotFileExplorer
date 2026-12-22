@@ -1,0 +1,21 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DotFileExplorer.Presentation.UpdateWindow"
+        Title="DotFileExplorer güncellemesi" Width="480" SizeToContent="Height"
+        MaxHeight="650" CanResize="False" WindowStartupLocation="CenterOwner"
+        RequestedThemeVariant="Dark" Background="#2C2D31">
+  <StackPanel Margin="24" Spacing="12">
+    <TextBlock Text="Uygulama güncellemesi" FontSize="21" FontWeight="SemiBold"/>
+    <TextBlock x:Name="CurrentVersionText"/>
+    <TextBlock x:Name="StatusText" TextWrapping="Wrap"/>
+    <ScrollViewer x:Name="NotesScroll" MaxHeight="230" IsVisible="False">
+      <TextBlock x:Name="NotesText" TextWrapping="Wrap"/>
+    </ScrollViewer>
+    <ProgressBar x:Name="Progress" Minimum="0" Maximum="100" IsVisible="False"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="UpdateButton" Content="Güncelle ve yeniden başlat" IsVisible="False"
+              Classes="accent" Click="OnUpdateClick"/>
+      <Button Content="Kapat" Click="OnClose" IsCancel="True"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

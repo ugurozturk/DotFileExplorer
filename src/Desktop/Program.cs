@@ -1,10 +1,32 @@
 using Avalonia;
+using DotFileExplorer.Updates;
 
 namespace DotFileExplorer;
 
 internal static class Program
 {
     [STAThread]
-    private static void Main(string[] args) =>
-        AppBuilder.Configure<App>().UsePlatformDetect().StartWithClassicDesktopLifetime(args);
+    private static int Main(string[] args)
+    {
+        if (args is [UpdateProcess.ApplyArgument, var request])
+        {
+            return UpdateProcess.Apply(request);
+        }
+        UpdateProcess.InitializeStartup();
+        FileStream? lease = null;
+        try
+        {
+            lease = UpdateInstallation.Locate(Environment.ProcessPath)?.AcquireLease(exclusive: false);
+        }
+        catch (IOException ex) when (UpdateInstallation.IsLeaseConflict(ex))
+        {
+            return 1;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            UpdateProcess.DisableUpdates();
+        }
+        using var installationLease = lease;
+        return AppBuilder.Configure<App>().UsePlatformDetect().StartWithClassicDesktopLifetime(args);
+    }
 }

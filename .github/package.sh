@@ -53,7 +53,12 @@ name=DotFileExplorer-linux-x64
 publish linux-x64 "$work/$name"
 chmod +x "$work/$name/DotFileExplorer"
 cp LICENSE "$work/$name/"
-tar -czf "$output/$name.tar.gz" -C "$work" "$name"
+(
+    cd "$work/$name"
+    { find . -type f; echo ./.dotfileexplorer-install; } | LC_ALL=C sort > "$work/linux-manifest"
+    mv "$work/linux-manifest" .dotfileexplorer-install
+)
+COPYFILE_DISABLE=1 tar -czf "$output/$name.tar.gz" -C "$work" "$name"
 
 (
     cd "$output"
