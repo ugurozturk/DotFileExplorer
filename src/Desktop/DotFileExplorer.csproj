@@ -3,6 +3,9 @@
     <OutputType>WinExe</OutputType>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <EmitLegacyAssetsFileItems>true</EmitLegacyAssetsFileItems>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ResolveVersionFromGit Condition="'$(Version)' == '' and '$(VersionPrefix)' == '' and '$(VersionSuffix)' == ''">true</ResolveVersionFromGit>
+    <Version Condition="'$(ResolveVersionFromGit)' == 'true'">0.0.0-dev</Version>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
@@ -12,6 +15,24 @@
     <EmbeddedResource Include="$(IntermediateOutputPath)ThirdPartyPackages.txt" LogicalName="DotFileExplorer.ThirdPartyPackages" />
     <ProjectReference Include="../Core/DotFileExplorer.Core.csproj" />
   </ItemGroup>
+  <Target Name="ResolveAppVersion" BeforeTargets="GetAssemblyVersion" Condition="'$(ResolveVersionFromGit)' == 'true'">
+    <PropertyGroup>
+      <_VersionTag Condition="'$(GITHUB_REF_TYPE)' == 'tag'">$(GITHUB_REF_NAME)</_VersionTag>
+    </PropertyGroup>
+    <Exec Condition="'$(_VersionTag)' == ''" WorkingDirectory="$(MSBuildProjectDirectory)"
+          Command="git describe --tags --abbrev=0 --match &quot;v[0-9]*&quot; --match &quot;[0-9]*&quot;"
+          ConsoleToMSBuild="true" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true"
+          StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_VersionTag" />
+      <Output TaskParameter="ExitCode" PropertyName="_GitVersionExitCode" />
+    </Exec>
+    <PropertyGroup Condition="'$(_GitVersionExitCode)' != '0' and '$(_GitVersionExitCode)' != ''">
+      <_VersionTag />
+    </PropertyGroup>
+    <PropertyGroup Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(_VersionTag)', '^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'))">
+      <Version>$([System.Text.RegularExpressions.Regex]::Replace('$(_VersionTag)', '^v', ''))</Version>
+    </PropertyGroup>
+  </Target>
   <Target Name="ReadPackageLicenses" DependsOnTargets="RunResolvePackageDependencies"
           Outputs="%(PackageDefinitions.Identity)">
     <ItemGroup>

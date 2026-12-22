@@ -1,3 +1,4 @@
+using System.Reflection;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
@@ -8,7 +9,10 @@ public sealed partial class AboutWindow : Window
     public AboutWindow()
     {
         InitializeComponent();
-        VersionText.Text = $"Sürüm {typeof(AboutWindow).Assembly.GetName().Version!.ToString(3)}";
+        var assembly = typeof(AboutWindow).Assembly;
+        var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+            ?? assembly.GetName().Version!.ToString(3);
+        VersionText.Text = $"Sürüm {version}";
     }
 
     private async void OnPackagesClick(object? sender, RoutedEventArgs args) =>

@@ -4,14 +4,12 @@ set -euo pipefail
 output="${RUNNER_TEMP:?}/packages"
 mkdir -p "$output"
 work=$(mktemp -d)
-version=$(dotnet msbuild src/Desktop/DotFileExplorer.csproj -getProperty:VersionPrefix)
-if [[ ${GITHUB_REF_NAME:-} =~ ^v?([0-9]+\.[0-9]+\.[0-9]+)([-+].*)?$ ]]; then
-    version=${BASH_REMATCH[1]}
-fi
+version=$(dotnet msbuild src/Desktop/DotFileExplorer.csproj -t:ResolveAppVersion -getProperty:Version)
+bundle_version=${version%%[-+]*}
 
 publish() {
     dotnet publish src/Desktop/DotFileExplorer.csproj -c Release -r "$1" \
-        --self-contained true -p:DebugType=None -p:VersionPrefix="$version" -o "$2" "${@:3}"
+        --self-contained true -p:DebugType=None -p:Version="$version" -o "$2" "${@:3}"
 }
 
 publish win-x64 "$work/win-x64" -p:PublishSingleFile=true \
@@ -32,7 +30,7 @@ for rid in osx-arm64 osx-x64; do
     plutil -insert CFBundleExecutable -string DotFileExplorer "$plist"
     plutil -insert CFBundleIdentifier -string com.github.ugurozturk.DotFileExplorer "$plist"
     plutil -insert CFBundlePackageType -string APPL "$plist"
-    plutil -insert CFBundleShortVersionString -string "$version" "$plist"
+    plutil -insert CFBundleShortVersionString -string "$bundle_version" "$plist"
     plutil -insert CFBundleVersion -string "${GITHUB_RUN_NUMBER:-1}" "$plist"
     plutil -insert NSHighResolutionCapable -bool YES "$plist"
     codesign --force --deep --sign - "$app"
