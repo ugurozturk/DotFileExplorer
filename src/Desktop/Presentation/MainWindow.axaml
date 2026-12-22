@@ -280,5 +280,14 @@
       </Border>
     </Grid>
     <TextBlock Grid.Row="3" Classes="caption" Margin="12,3" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+    <Canvas x:Name="FolderDragPreviewLayer" Grid.RowSpan="4" IsHitTestVisible="False" ClipToBounds="True">
+      <Border x:Name="FolderDragPreview" IsVisible="False" Opacity="0.88" MaxWidth="280"
+              Background="#404146" BorderBrush="#64666E" BorderThickness="1" CornerRadius="6" Padding="8,5">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <PathIcon x:Name="FolderDragPreviewIcon" Width="16" Height="16" Data="{StaticResource Folder}"/>
+          <TextBlock x:Name="FolderDragPreviewName" MaxWidth="238" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+      </Border>
+    </Canvas>
   </Grid>
 </Window>

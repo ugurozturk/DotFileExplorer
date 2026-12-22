@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using DotFileExplorer.Core.Browsing;
 
@@ -12,7 +13,7 @@ public sealed partial class MainWindow
     private FolderDrag? pendingFolderDrag;
     private FolderDrag? activeFolderDrag;
 
-    private sealed record FolderDrag(string Path, bool Reorder, IPointer Pointer, Point Start);
+    private sealed record FolderDrag(string Path, string Name, bool Reorder, IPointer Pointer, Point Start);
 
     private void OnPinCurrentFolder(object? sender, RoutedEventArgs args)
     {
@@ -101,12 +102,12 @@ public sealed partial class MainWindow
         if (source.FindAncestorOfType<Button>(includeSelf: true) is { DataContext: PinnedFolder folder } button &&
             button.FindAncestorOfType<ItemsControl>() == PinnedList)
         {
-            pendingFolderDrag = new(folder.FullPath, true, args.Pointer, position);
+            pendingFolderDrag = new(folder.FullPath, folder.Name, true, args.Pointer, position);
         }
         else if (source.FindAncestorOfType<ListBoxItem>(includeSelf: true) is { DataContext: DirectoryEntry { IsDirectory: true } entry } row &&
             row.FindAncestorOfType<ListBox>() == EntryList && !Browser.IsFolderPinned(entry.FullPath))
         {
-            pendingFolderDrag = new(entry.FullPath, false, args.Pointer, position);
+            pendingFolderDrag = new(entry.FullPath, entry.DisplayName, false, args.Pointer, position);
         }
     }
 
@@ -132,8 +133,13 @@ public sealed partial class MainWindow
             pendingFolderDrag = null;
             activeFolderDrag = drag;
             args.Pointer.Capture(this);
+            FolderDragPreviewName.Text = drag.Name;
+            FolderDragPreviewIcon.Foreground = Brush.Parse(drag.Reorder ? "#91BCFF" : "#D89B38");
+            FolderDragPreview.IsVisible = true;
+            FolderDragPreview.Measure(Size.Infinity);
         }
         args.Handled = true;
+        UpdateFolderDragPreview(args.GetPosition(FolderDragPreviewLayer));
         var position = args.GetPosition(PinDropZone);
         if (!CanDropPin(args, drag))
         {
@@ -144,6 +150,25 @@ public sealed partial class MainWindow
         PinDropIndicator.Width = PinDropZone.Bounds.Width;
         Canvas.SetTop(PinDropIndicator, y - 1);
         PinDropIndicator.IsVisible = true;
+    }
+
+    private void UpdateFolderDragPreview(Point position)
+    {
+        const double offset = 12;
+        var previewSize = FolderDragPreview.DesiredSize;
+        var layerSize = FolderDragPreviewLayer.Bounds.Size;
+        var left = position.X + offset;
+        var top = position.Y + offset;
+        if (left + previewSize.Width > layerSize.Width)
+        {
+            left = position.X - offset - previewSize.Width;
+        }
+        if (top + previewSize.Height > layerSize.Height)
+        {
+            top = position.Y - offset - previewSize.Height;
+        }
+        Canvas.SetLeft(FolderDragPreview, Math.Clamp(left, 0, Math.Max(0, layerSize.Width - previewSize.Width)));
+        Canvas.SetTop(FolderDragPreview, Math.Clamp(top, 0, Math.Max(0, layerSize.Height - previewSize.Height)));
     }
 
     private void OnFolderDragReleased(object? sender, PointerReleasedEventArgs args)
@@ -179,6 +204,7 @@ public sealed partial class MainWindow
         pendingFolderDrag = null;
         activeFolderDrag = null;
         PinDropIndicator.IsVisible = false;
+        FolderDragPreview.IsVisible = false;
         if (pointer?.Captured == this)
         {
             pointer.Capture(null);
