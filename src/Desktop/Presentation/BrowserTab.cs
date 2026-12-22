@@ -52,4 +52,16 @@ public sealed class BrowserTab : INotifyPropertyChanged
 
     internal void NotifyStateChanged() =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
+
+    internal void Relocate(Func<string, string> relocate)
+    {
+        for (var i = 0; i < history.Count; i++)
+        {
+            if (history[i] is { } path)
+            {
+                history[i] = relocate(path);
+            }
+        }
+        NotifyStateChanged();
+    }
 }

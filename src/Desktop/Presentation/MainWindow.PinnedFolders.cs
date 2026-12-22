@@ -4,7 +4,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using DotFileExplorer.Core.Browsing;
 
 namespace DotFileExplorer.Presentation;
 
@@ -13,7 +12,7 @@ public sealed partial class MainWindow
     private FolderDrag? pendingFolderDrag;
     private FolderDrag? activeFolderDrag;
 
-    private sealed record FolderDrag(string Path, string Name, bool Reorder, IPointer Pointer, Point Start);
+    private sealed record FolderDrag(string Path, string Name, IPointer Pointer, Point Start);
 
     private void OnPinCurrentFolder(object? sender, RoutedEventArgs args)
     {
@@ -102,12 +101,7 @@ public sealed partial class MainWindow
         if (source.FindAncestorOfType<Button>(includeSelf: true) is { DataContext: PinnedFolder folder } button &&
             button.FindAncestorOfType<ItemsControl>() == PinnedList)
         {
-            pendingFolderDrag = new(folder.FullPath, folder.Name, true, args.Pointer, position);
-        }
-        else if (source.FindAncestorOfType<ListBoxItem>(includeSelf: true) is { DataContext: DirectoryEntry { IsDirectory: true } entry } row &&
-            row.FindAncestorOfType<ListBox>() == EntryList && !Browser.IsFolderPinned(entry.FullPath))
-        {
-            pendingFolderDrag = new(entry.FullPath, entry.DisplayName, false, args.Pointer, position);
+            pendingFolderDrag = new(folder.FullPath, folder.Name, args.Pointer, position);
         }
     }
 
@@ -134,7 +128,7 @@ public sealed partial class MainWindow
             activeFolderDrag = drag;
             args.Pointer.Capture(this);
             FolderDragPreviewName.Text = drag.Name;
-            FolderDragPreviewIcon.Foreground = Brush.Parse(drag.Reorder ? "#91BCFF" : "#D89B38");
+            FolderDragPreviewIcon.Foreground = Brush.Parse("#91BCFF");
             FolderDragPreview.IsVisible = true;
             FolderDragPreview.Measure(Size.Infinity);
         }
@@ -187,14 +181,7 @@ public sealed partial class MainWindow
         EndFolderDrag();
         if (insertion >= 0)
         {
-            if (drag.Reorder)
-            {
-                Browser.MovePinnedFolder(drag.Path, insertion);
-            }
-            else
-            {
-                Browser.PinFolder(drag.Path, insertion);
-            }
+            Browser.MovePinnedFolder(drag.Path, insertion);
         }
     }
 
@@ -214,7 +201,7 @@ public sealed partial class MainWindow
     private bool CanDropPin(PointerEventArgs args, FolderDrag drag) => !Browser.IsBusy &&
         new Rect(PinDropZone.Bounds.Size).Contains(args.GetPosition(PinDropZone)) &&
         new Rect(SidebarScroll.Viewport).Contains(args.GetPosition(SidebarScroll)) &&
-        Browser.IsFolderPinned(drag.Path) == drag.Reorder;
+        Browser.IsFolderPinned(drag.Path);
 
     private (int Index, double Y) GetPinInsertion(Point position)
     {
