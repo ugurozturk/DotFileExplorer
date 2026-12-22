@@ -16,6 +16,7 @@ public sealed partial class MainWindow : Window
         Opened += async (_, _) => await Browser.InitializeAsync();
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
         TabList.AddHandler(PointerPressedEvent, OnTabPointerPressed, RoutingStrategies.Tunnel);
+        InitializePinnedFolderDrag();
     }
 
     private BrowserViewModel Browser => (BrowserViewModel)DataContext!;
@@ -64,18 +65,6 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async void OnShortcutClick(object? sender, RoutedEventArgs args)
-    {
-        if (sender is Button { Tag: string tag } && Enum.TryParse<Environment.SpecialFolder>(tag, out var folder))
-        {
-            var path = Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
-            if (path.Length > 0)
-            {
-                await Browser.OpenDirectoryAsync(path);
-            }
-        }
-    }
-
     private async void OnGoUp(object? sender, RoutedEventArgs args) => await Browser.GoUpAsync();
 
     private async void OnGoBack(object? sender, RoutedEventArgs args) => await Browser.GoBackAsync();
@@ -110,6 +99,10 @@ public sealed partial class MainWindow : Window
         var navigation = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Alt;
         switch (e.Key, e.KeyModifiers)
         {
+            case (Key.Escape, KeyModifiers.None) when activeFolderDrag is not null:
+                e.Handled = true;
+                EndFolderDrag();
+                break;
             case (Key.T, var modifiers) when modifiers == command:
                 e.Handled = true;
                 await Browser.OpenTabAsync();
@@ -176,6 +169,7 @@ public sealed partial class MainWindow : Window
             var openTab = new MenuItem { Header = "Yeni sekmede aç" };
             openTab.Click += async (_, _) => await Browser.OpenTabAsync(entry.FullPath);
             menu.Items.Insert(0, new Separator());
+            menu.Items.Insert(0, CreatePinMenuItem(entry.FullPath));
             menu.Items.Insert(0, openTab);
         }
         if (entry != null)

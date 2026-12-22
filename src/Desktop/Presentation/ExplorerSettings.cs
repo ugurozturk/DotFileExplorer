@@ -11,6 +11,7 @@ public sealed record ExplorerSettings
     public string? CustomPath { get; init; }
     public string? LastPath { get; init; }
     public ListingOptions Listing { get; init; } = new();
+    public IReadOnlyList<string>? PinnedFolderPaths { get; init; }
 
     public string? ResolvePath() => Startup switch
     {
