@@ -1,3 +1,4 @@
+using System.Globalization;
 using DotFileExplorer.Core.Browsing;
 using DotFileExplorer.Presentation;
 using Microsoft.Extensions.DependencyInjection;
@@ -42,6 +43,89 @@ public sealed class BrowsingTests : IDisposable
             new DirectoryEntry("Alpha.txt", alpha, false),
             new DirectoryEntry("Bravo.txt", bravo, false)
         ], entries);
+    }
+
+    [Fact]
+    public async Task SortsTurkishNamesByCultureThenOrdinalInBothDirections()
+    {
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
+            foreach (var name in new[] { "İzmir", "Isparta", "ışık", "iglo", "Şile", "Sivas", "a\u00adb", "ab" })
+            {
+                await File.WriteAllTextAsync(Path.Combine(root.FullName, name), "");
+            }
+            var expected = root.GetFiles().Select(file => file.Name)
+                .Order(StringComparer.CurrentCultureIgnoreCase).ThenBy(name => name, StringComparer.Ordinal)
+                .ToArray();
+            foreach (var descending in new[] { false, true })
+            {
+                var entries = await Dispatcher.DispatchAsync(new ListDirectoryRequest(root.FullName,
+                    new(Descending: descending)));
+                Assert.Equal(descending ? expected.Reverse() : expected, entries.Select(entry => entry.Name));
+            }
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+    }
+
+    [Fact]
+    public async Task HonorsHiddenAttributeOnNamesWithoutDot()
+    {
+        if (!OperatingSystem.IsWindows() && !OperatingSystem.IsMacOS())
+        {
+            return;
+        }
+        var path = Path.Combine(root.FullName, "secret.txt");
+        await File.WriteAllTextAsync(path, "");
+        File.SetAttributes(path, FileAttributes.Hidden);
+        Assert.Empty(await Dispatcher.DispatchAsync(new ListDirectoryRequest(root.FullName)));
+        var all = await Dispatcher.DispatchAsync(new ListDirectoryRequest(root.FullName, new(ShowHidden: true)));
+        Assert.Equal(path, Assert.Single(all).FullPath);
+    }
+
+    [Fact]
+    public async Task ListsSymbolicLinksWithTheirOwnPathsAndTargetTypes()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+        var folder = root.CreateSubdirectory("folder");
+        var file = Path.Combine(folder.FullName, "file");
+        await File.WriteAllTextAsync(file, "");
+        var directoryLink = Directory.CreateSymbolicLink(Path.Combine(root.FullName, "alias"), folder.FullName);
+        var fileLink = File.CreateSymbolicLink(Path.Combine(root.FullName, "copy"), file);
+        var entries = await Dispatcher.DispatchAsync(new ListDirectoryRequest(root.FullName));
+        Assert.Contains(new DirectoryEntry("alias", directoryLink.FullName, true), entries);
+        Assert.Contains(new DirectoryEntry("copy", fileLink.FullName, false), entries);
+    }
+
+    [Fact]
+    public async Task InaccessibleFolderDoesNotAppearEmpty()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+        var folder = root.CreateSubdirectory("restricted");
+        var mode = File.GetUnixFileMode(folder.FullName);
+        try
+        {
+            File.SetUnixFileMode(folder.FullName, UnixFileMode.None);
+            if (Record.Exception(() => folder.GetFileSystemInfos()) is UnauthorizedAccessException)
+            {
+                await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+                    Dispatcher.DispatchAsync(new ListDirectoryRequest(folder.FullName)));
+            }
+        }
+        finally
+        {
+            File.SetUnixFileMode(folder.FullName, mode);
+        }
     }
 
     [Fact]
