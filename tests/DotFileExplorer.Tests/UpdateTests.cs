@@ -17,6 +17,28 @@ public sealed class UpdateTests : IDisposable
     private readonly string directory = Directory.CreateTempSubdirectory("dotfileexplorer-tests-").FullName;
     private const string Asset = "DotFileExplorer-win-x64.exe";
 
+    [Fact]
+    public void MacTranslocationUsesOnlyTheMountedOriginalBundle()
+    {
+        if (!OperatingSystem.IsMacOS())
+        {
+            return;
+        }
+        var source = Path.Combine(directory, "My Apps", "DotFileExplorer.app");
+        var binaries = Directory.CreateDirectory(Path.Combine(source, "Contents", "MacOS"));
+        var mount = Path.Combine(directory, "AppTranslocation", Guid.NewGuid().ToString());
+        var bundle = Path.Combine(mount, "d", "DotFileExplorer.app");
+        File.WriteAllText(Path.Combine(source, "Contents", "Info.plist"), "");
+        Assert.Equal(bundle, MacBundle.ResolveSource(bundle, "nullfs", mount, source));
+        File.WriteAllText(Path.Combine(binaries.FullName, "DotFileExplorer"), "");
+        Assert.Equal(source, MacBundle.ResolveSource(bundle, "nullfs", mount, source));
+        Assert.Equal(bundle, MacBundle.ResolveSource(bundle, "apfs", mount, source));
+        Assert.Equal(bundle, MacBundle.ResolveSource(bundle, "nullfs", mount + "-other", source));
+        Assert.Equal(source, MacBundle.Resolve(source));
+        MacBundle.EnsureWritableVolume(source);
+        Assert.Equal(bundle, MacBundle.Resolve(bundle));
+    }
+
     [Theory]
     [InlineData("v1.10.0", "1.9.9")]
     [InlineData("1.0.0", "1.0.0-rc.9")]

@@ -111,6 +111,10 @@ public sealed partial class UpdateWindow : Window, IDisposable
         timeout.CancelAfter(TimeSpan.FromMinutes(15));
         try
         {
+            if (OperatingSystem.IsMacOS())
+            {
+                MacBundle.EnsureWritableVolume(installation.Target);
+            }
             work = UpdateProcess.CreateWork();
             var progress = new Progress<double>(value =>
             {

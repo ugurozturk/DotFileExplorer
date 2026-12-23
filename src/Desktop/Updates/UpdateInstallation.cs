@@ -34,7 +34,7 @@ internal sealed record UpdateInstallation(string Target, string ExecutableRelati
             contents.Parent is { } bundle && bundle.Name.EndsWith(".app", StringComparison.OrdinalIgnoreCase) &&
             File.Exists(Path.Combine(contents.FullName, "Info.plist")))
         {
-            return new(bundle.FullName, "Contents/MacOS/DotFileExplorer");
+            return new(MacBundle.Resolve(bundle.FullName), "Contents/MacOS/DotFileExplorer");
         }
         if (OperatingSystem.IsLinux() && Path.GetFileName(executable) == "DotFileExplorer" &&
             File.Exists(Path.Combine(directory, LinuxManifest)))
