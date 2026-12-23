@@ -96,6 +96,7 @@
       <StackPanel Orientation="Horizontal" Spacing="3">
         <Button Content="←" Click="OnGoBack" IsEnabled="{Binding CanGoBack}" AutomationProperties.Name="Geri"/>
         <Button Content="→" Click="OnGoForward" IsEnabled="{Binding CanGoForward}" AutomationProperties.Name="İleri"/>
+        <Button Content="Ara" Click="OnSearch" ToolTip.Tip="Hızlı arama" IsEnabled="{Binding CanApplySettings}"/>
         <Button x:Name="UpButton" Content="↑" Click="OnGoUp" IsEnabled="{Binding CanGoUp}" AutomationProperties.Name="Üst klasör"/>
       </StackPanel>
       <Border Grid.Column="1" CornerRadius="16" Padding="12,3" Background="#2D2E32" BorderBrush="#505157" BorderThickness="1">

@@ -1,3 +1,6 @@
+using Avalonia.Threading;
+using DotFileExplorer.Core.Indexing;
+using DotFileExplorer.Indexing;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -24,12 +27,23 @@ public sealed partial class SettingsWindow : Window
     {
         DataContext = browser;
         model = new(browser.Settings);
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        timer.Tick += async (_, _) => await RefreshIndexAsync();
+        Opened += async (_, _) =>
+        {
+            timer.Start();
+            await RefreshIndexAsync();
+        };
+        Closed += (_, _) => timer.Stop();
         Populate();
     }
 
     private void Populate()
     {
         var settings = model.Draft;
+        EnableIndex.IsChecked = settings.Index.Enabled;
+        LoginIndex.IsChecked = settings.Index.StartAtLogin;
+        IndexRoots.ItemsSource = settings.Index.Roots;
         Startup.SelectedIndex = (int)settings.Startup;
         FolderPath.Text = settings.CustomPath;
         HiddenItems.IsChecked = settings.Listing.ShowHidden;
@@ -61,6 +75,60 @@ public sealed partial class SettingsWindow : Window
         }
     }
 
+    private bool paused;
+    private bool retryRegistration;
+    private int statusVersion;
+
+    private async Task RefreshIndexAsync(IndexCommand command = IndexCommand.Status)
+    {
+        var version = ++statusVersion;
+        var state = Browser.Settings.Index.Active ? await IndexManager.Client.SendAsync(command) : null;
+        if (version != statusVersion) return;
+        PauseIndex.IsEnabled = RebuildIndex.IsEnabled = state != null;
+        paused = state?.Paused == true;
+        PauseIndex.Content = paused ? "Devam ettir" : "Duraklat";
+        IndexState.Text = state == null
+            ? Browser.Settings.Index.Active ? "Servis kapalı. Başlatmak için kaydedin." : "İndeksleme etkin değil."
+            : $"{(paused ? "Duraklatıldı" : "Çalışıyor")} · {state.Count:N0} öğe · {state.Pending} bekleyen iş\n" +
+              $"Son doğrulama: {state.Verified?.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture) ?? "Henüz yok"}" +
+              (state.Error == null ? "" : "\n" + state.Error);
+    }
+
+    private async void OnPause(object? sender, RoutedEventArgs args) =>
+        await RefreshIndexAsync(paused ? IndexCommand.Resume : IndexCommand.Pause);
+
+    private async void OnRebuild(object? sender, RoutedEventArgs args) =>
+        await RefreshIndexAsync(IndexCommand.Rebuild);
+
+    private async void OnAddRoot(object? sender, RoutedEventArgs args)
+    {
+        try
+        {
+            var folders = await StorageProvider.OpenFolderPickerAsync(new()
+                { Title = "İndekslenecek klasörleri seç", AllowMultiple = true });
+            var roots = IndexRoots.ItemsSource!.Cast<string>().ToList();
+            foreach (var folder in folders)
+            {
+                if (folder.TryGetLocalPath() is not { } path || !Directory.Exists(path) ||
+                    File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint) ||
+                    IndexManager.Paths(new() { Roots = [path] }).Roots.Count == 0)
+                {
+                    ErrorText.Text = "Bağlantı olmayan, erişilebilir bir klasör seçin.";
+                    continue;
+                }
+                if (!roots.Contains(path)) roots.Add(path);
+            }
+            IndexRoots.ItemsSource = roots;
+        }
+        catch (Exception e) when (IndexManager.IsFailure(e)) { ErrorText.Text = "Klasör seçilemedi."; }
+    }
+
+    private void OnRemoveRoot(object? sender, RoutedEventArgs args)
+    {
+        if (IndexRoots.SelectedItem is string path)
+            IndexRoots.ItemsSource = IndexRoots.ItemsSource!.Cast<string>().Where(p => p != path).ToArray();
+    }
+
     private void OnReset(object? sender, RoutedEventArgs args)
     {
         model.Reset();
@@ -79,6 +147,12 @@ public sealed partial class SettingsWindow : Window
     {
         model.Draft = model.Draft with
         {
+            Index = new IndexOptions
+            {
+                Enabled = EnableIndex.IsChecked == true,
+                StartAtLogin = LoginIndex.IsChecked == true,
+                Roots = IndexRoots.ItemsSource!.Cast<string>().ToArray()
+            },
             Startup = (StartupLocation)Startup.SelectedIndex,
             CustomPath = FolderPath.Text,
             VerifyTransferHash = VerifyTransferHash.IsChecked == true,
@@ -95,7 +169,22 @@ public sealed partial class SettingsWindow : Window
         try
         {
             IsEnabled = false;
+            var previous = Browser.Settings.Index;
+            var options = model.Draft.Index;
             await Browser.ApplySettingsAsync(model.Draft);
+            try
+            {
+                if (retryRegistration || previous != options)
+                    await IndexManager.ConfigureAsync(options);
+                else await IndexManager.EnsureAsync(options);
+            }
+            catch (Exception ex) when (IndexManager.IsFailure(ex))
+            {
+                retryRegistration = true;
+                IsEnabled = true;
+                ErrorText.Text = "Ayarlar kaydedildi ancak servis yapılandırılamadı. " + ex.Message;
+                return;
+            }
             Close();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

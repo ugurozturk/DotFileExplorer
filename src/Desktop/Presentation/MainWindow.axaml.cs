@@ -137,6 +137,10 @@ public sealed partial class MainWindow : Window
                 e.Handled = true;
                 EndEntryDrag();
                 break;
+            case (Key.F, var modifiers) when modifiers == command:
+                e.Handled = true;
+                await SearchAsync();
+                break;
             case (Key.T, var modifiers) when modifiers == command:
                 e.Handled = true;
                 await Browser.OpenTabAsync();
@@ -162,6 +166,26 @@ public sealed partial class MainWindow : Window
                 e.Handled = true;
                 await Browser.RefreshAsync();
                 break;
+        }
+    }
+
+    private async void OnSearch(object? sender, RoutedEventArgs args) => await SearchAsync();
+
+    private async Task SearchAsync()
+    {
+        if (!Browser.CanApplySettings) return;
+        var panel = new SearchWindow(Browser.Settings);
+        if (await panel.ShowDialog<DirectoryEntry?>(this) is not { } hit)
+        {
+            if (panel.OpenSettings) await new SettingsWindow(Browser).ShowDialog(this);
+            return;
+        }
+        await Browser.OpenDirectoryAsync(hit.IsDirectory ? hit.FullPath : Path.GetDirectoryName(hit.FullPath)!);
+        if (!hit.IsDirectory && Browser.Entries.FirstOrDefault(e => e.FullPath == hit.FullPath) is { } entry)
+        {
+            EntryList.SelectedItem = entry;
+            EntryList.ScrollIntoView(entry);
+            EntryList.Focus();
         }
     }
 

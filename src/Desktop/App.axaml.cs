@@ -36,8 +36,7 @@ public sealed partial class App : Application
         {
             var services = new ServiceCollection();
             services.AddUOMediator(typeof(ListDirectoryHandler).Assembly);
-            services.AddSingleton<ISettingsService>(new JsonSettingsService(Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DotFileExplorer")));
+            services.AddSingleton<ISettingsService>(new JsonSettingsService(Indexing.IndexManager.Data));
             services.AddScoped<BrowserViewModel>();
 
             var provider = services.BuildServiceProvider(validateScopes: true);
@@ -65,6 +64,11 @@ public sealed partial class App : Application
             main.Opened += async (_, _) =>
             {
                 UpdateProcess.MarkReady();
+                try { await Indexing.IndexManager.EnsureAsync(browser.Settings.Index); }
+                catch (Exception e) when (Indexing.IndexManager.IsFailure(e))
+                {
+                    main.ShowUpdateNotice("İndeksleme servisi başlatılamadı. Ayarları kontrol edin.", false);
+                }
                 if (UpdateProcess.StartupResult is { } result)
                 {
                     main.ShowUpdateNotice(result, available: false);
