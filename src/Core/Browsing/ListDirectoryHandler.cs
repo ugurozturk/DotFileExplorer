@@ -1,3 +1,4 @@
+using System.IO.Enumeration;
 using UO.Mediator.Dispatching;
 
 namespace DotFileExplorer.Core.Browsing;
@@ -10,20 +11,39 @@ public sealed class ListDirectoryHandler : IRequestHandler<ListDirectoryRequest,
         return Task.Run<IReadOnlyList<DirectoryEntry>>(() =>
         {
             var options = request.Options ?? new();
-            var items = new DirectoryInfo(request.Path).EnumerateFileSystemInfos()
-                .Where(item => options.ShowHidden || (!item.Name.StartsWith('.') &&
-                    !item.Attributes.HasFlag(FileAttributes.Hidden)))
-                .OrderByDescending(item => options.FoldersFirst && item is DirectoryInfo);
-            var sorted = options.Descending
-                ? items.ThenByDescending(i => i.Name, StringComparer.CurrentCultureIgnoreCase)
-                    .ThenByDescending(i => i.Name, StringComparer.Ordinal)
-                : items.ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase)
-                    .ThenBy(i => i.Name, StringComparer.Ordinal);
-            return sorted.Select(item => new DirectoryEntry(item.Name, item.FullName, item is DirectoryInfo)
+            var items = new FileSystemEnumerable<DirectoryEntry>(Path.GetFullPath(request.Path),
+                (ref FileSystemEntry item) =>
+                {
+                    var name = item.FileName.ToString();
+                    return new DirectoryEntry(name, item.ToFullPath(), item.IsDirectory)
+                    {
+                        DisplayName = !options.ShowExtensions && !item.IsDirectory &&
+                            Path.GetFileNameWithoutExtension(name) is { Length: > 0 } stem ? stem : name
+                    };
+                }, new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false });
+
+            if (!options.ShowHidden)
             {
-                DisplayName = !options.ShowExtensions && item is FileInfo &&
-                    Path.GetFileNameWithoutExtension(item.Name) is { Length: > 0 } stem ? stem : item.Name
-            }).ToArray();
+                items.ShouldIncludePredicate = static (ref FileSystemEntry item) =>
+                    item.FileName[0] != '.' && !item.IsHidden;
+            }
+
+            var entries = items.ToList();
+            var comparer = StringComparer.CurrentCultureIgnoreCase;
+            entries.Sort((left, right) =>
+            {
+                if (options.FoldersFirst && left.IsDirectory != right.IsDirectory)
+                {
+                    return left.IsDirectory ? -1 : 1;
+                }
+                var result = comparer.Compare(left.Name, right.Name);
+                if (result == 0)
+                {
+                    result = StringComparer.Ordinal.Compare(left.Name, right.Name);
+                }
+                return options.Descending ? -result : result;
+            });
+            return entries;
         });
     }
 }
