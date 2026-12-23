@@ -7,6 +7,7 @@ public enum StartupLocation { Home, Desktop, Documents, UserProfile, LastFolder,
 
 public sealed record ExplorerSettings
 {
+    public Core.Indexing.IndexOptions Index { get; init; } = new();
     public StartupLocation Startup { get; init; }
     public string? CustomPath { get; init; }
     public string? LastPath { get; init; }
@@ -42,7 +43,7 @@ public sealed class JsonSettingsService(string directory) : ISettingsService
         try
         {
             var settings = JsonSerializer.Deserialize<ExplorerSettings>(File.ReadAllText(path));
-            return settings?.Listing != null && Enum.IsDefined(settings.Startup) ? settings : new();
+            return settings?.Index?.Roots != null && settings.Listing != null && Enum.IsDefined(settings.Startup) ? settings : new();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {

@@ -8,6 +8,8 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        if (args is ["--indexer"]) return Indexing.IndexManager.Run(prune: false);
+        if (args is ["--prune-index"]) return Indexing.IndexManager.Run(prune: true);
         if (args is [UpdateProcess.ApplyArgument, var request])
         {
             return UpdateProcess.Apply(request);

@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="src/Indexing/DotFileExplorer.Indexing.csproj" />
+  <Project Path="src/Indexer/DotFileExplorer.Indexer.csproj" />
   <Project Path="src/Core/DotFileExplorer.Core.csproj" />
   <Project Path="src/Desktop/DotFileExplorer.csproj" />
   <Project Path="tests/DotFileExplorer.Tests/DotFileExplorer.Tests.csproj" />

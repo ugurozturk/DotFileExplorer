@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Indexing/DotFileExplorer.Indexing.csproj" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />
+    <InternalsVisibleTo Include="DotFileExplorer.Tests" />
+  </ItemGroup>
+</Project>

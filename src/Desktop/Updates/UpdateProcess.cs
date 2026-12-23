@@ -103,10 +103,10 @@ internal static class UpdateProcess
         {
             throw new InvalidDataException("Güncelleme isteğinin kurulum konumu geçersiz.");
         }
-        return ApplyRequest(request, UpdateInstallation.DataDirectory);
+        return ApplyRequest(request, UpdateInstallation.DataDirectory, stopIndexer: true);
     }
 
-    internal static int ApplyRequest(UpdateRequest request, string dataDirectory)
+    internal static int ApplyRequest(UpdateRequest request, string dataDirectory, bool stopIndexer = false)
     {
         var installation = request.Installation;
         var backup = installation.IsFile ? Path.Combine(request.Stage, "previous-" + Guid.NewGuid().ToString("N") + ".exe") : request.Staged;
@@ -119,6 +119,7 @@ internal static class UpdateProcess
         try
         {
             WaitForParent(request.ParentId);
+            if (stopIndexer) Indexing.IndexManager.Client.StopAsync().GetAwaiter().GetResult();
             using (installation.AcquireLease(exclusive: true, dataDirectory))
             {
                 installation.Validate();

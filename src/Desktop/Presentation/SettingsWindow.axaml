@@ -41,6 +41,22 @@
         <CheckBox x:Name="VerifyTransferHash" Content="SHA-256 ile aktarımı doğrula"/>
         <TextBlock Text="Uygulamanın yaptığı kopyalama ve taşımalarda dosya içeriğini doğrular. İşlem süresi ve taşıma için gereken disk alanı artabilir." TextWrapping="Wrap" Classes="caption"/>
         <Separator Margin="0,6"/>
+        <TextBlock Text="İndeksleme" FontSize="17" FontWeight="SemiBold"/>
+        <CheckBox x:Name="EnableIndex" Content="Dosya ve klasör adlarını indeksle"/>
+        <CheckBox x:Name="LoginIndex" Content="Oturum açıldığında başlat" IsEnabled="{Binding #EnableIndex.IsChecked}"/>
+        <TextBlock Text="Seçilen klasörlerin alt dizinleri de aranır. Uygulama kapandığında indeksleme oturum boyunca devam eder."
+                   TextWrapping="Wrap" Classes="caption"/>
+        <ListBox x:Name="IndexRoots" MinHeight="54" MaxHeight="130" AutomationProperties.Name="İndekslenen klasörler"/>
+        <WrapPanel>
+          <Button Content="Klasör ekle…" Click="OnAddRoot" Margin="0,0,8,0"/>
+          <Button Content="Kaldır" Click="OnRemoveRoot"/>
+        </WrapPanel>
+        <TextBlock x:Name="IndexState" TextWrapping="Wrap"/>
+        <WrapPanel>
+          <Button x:Name="PauseIndex" Content="Duraklat" Click="OnPause" Margin="0,0,8,0" IsEnabled="False"/>
+          <Button x:Name="RebuildIndex" Content="Yeniden indeksle" Click="OnRebuild" IsEnabled="False"/>
+        </WrapPanel>
+        <Separator Margin="0,6"/>
         <TextBlock Text="Güncellemeler" FontSize="17" FontWeight="SemiBold"/>
         <CheckBox x:Name="CheckForUpdatesOnStartup" Content="Açılışta güncellemeleri kontrol et"/>
         <CheckBox x:Name="IncludePrereleaseUpdates" Content="Ön sürümleri dahil et"/>

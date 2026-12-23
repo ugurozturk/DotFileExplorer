@@ -15,6 +15,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />
     <EmbeddedResource Include="../../LICENSE" LogicalName="DotFileExplorer.LICENSE" />
     <EmbeddedResource Include="$(IntermediateOutputPath)ThirdPartyPackages.txt" LogicalName="DotFileExplorer.ThirdPartyPackages" />
+    <ProjectReference Include="../Indexer/DotFileExplorer.Indexer.csproj" />
     <ProjectReference Include="../Core/DotFileExplorer.Core.csproj" />
   </ItemGroup>
   <Target Name="ResolveAppVersion" BeforeTargets="GetAssemblyVersion" Condition="'$(ResolveVersionFromGit)' == 'true'">
