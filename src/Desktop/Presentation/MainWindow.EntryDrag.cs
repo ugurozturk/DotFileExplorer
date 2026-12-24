@@ -464,19 +464,44 @@ public sealed partial class MainWindow
         AddChoice("İptal", EntryConflictResolution.Cancel);
         AddChoice("Atla", EntryConflictResolution.Skip);
         AddChoice("İkisini de tut", EntryConflictResolution.KeepBoth);
-        AddChoice("Değiştir", EntryConflictResolution.Replace, conflict.CanReplace);
+        AddChoice("Üzerine yaz…", EntryConflictResolution.Replace, conflict.CanReplace);
         dialog.Content = new StackPanel
         {
             Margin = new Thickness(20), Spacing = 14,
             Children =
             {
                 new TextBlock { Text = $"{conflict.DestinationPath} zaten var.", TextWrapping = TextWrapping.Wrap },
-                new TextBlock { Text = "Değiştir seçeneği hedefteki öğenin tamamını ve varsa içeriğini değiştirir.",
+                new TextBlock { Text = "Üzerine yazma geri alınamaz.",
                     TextWrapping = TextWrapping.Wrap, IsVisible = conflict.CanReplace },
                 buttons
             }
         };
         var result = await dialog.ShowDialog<EntryConflictResolution>(this);
-        return result == EntryConflictResolution.Ask ? EntryConflictResolution.Cancel : result;
+        if (result != EntryConflictResolution.Replace)
+            return result == EntryConflictResolution.Ask ? EntryConflictResolution.Cancel : result;
+
+        var confirmation = new Window
+        {
+            Title = "Bu işlem geri alınamaz", Width = 480, SizeToContent = SizeToContent.Height,
+            CanResize = false, RequestedThemeVariant = ActualThemeVariant,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        var cancel = new Button { Content = "İptal", IsCancel = true, IsDefault = true };
+        var replace = new Button { Content = "Üzerine yaz" };
+        cancel.Click += (_, _) => confirmation.Close(false);
+        replace.Click += (_, _) => confirmation.Close(true);
+        confirmation.Content = new StackPanel
+        {
+            Margin = new Thickness(20), Spacing = 14,
+            Children =
+            {
+                new TextBlock { Text = conflict.DestinationPath, TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = "Hedefteki dosya veya klasör tüm içeriğiyle değiştirilecek. Önceki içerik geri getirilemeyecek.",
+                    TextWrapping = TextWrapping.Wrap },
+                new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
+                    Spacing = 8, Children = { cancel, replace } }
+            }
+        };
+        return await confirmation.ShowDialog<bool>(this) ? EntryConflictResolution.Replace : EntryConflictResolution.Cancel;
     }
 }

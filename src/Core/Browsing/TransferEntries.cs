@@ -11,11 +11,18 @@ public sealed record TransferEntryRequest(string SourcePath, string DestinationD
     EntryTransferOperation Operation, EntryConflictResolution Resolution = EntryConflictResolution.Ask)
     : IRequest<EntryTransferResult>
 {
+    internal string? DestinationName { get; init; }
+    internal TransferReceipt? Expected { get; init; }
+    public bool RecordHistory { get; init; }
     public bool VerifyTransferHash { get; init; }
 }
 
 public sealed record EntryTransferResult(EntryTransferStatus Status, string DestinationPath,
-    bool IsDirectory, bool CanReplace = true);
+    bool IsDirectory, bool CanReplace = true)
+{
+    public bool Replaced { get; init; }
+    public TransferReceipt? Receipt { get; init; }
+}
 
 public sealed class TransferVerificationException : IOException
 {
@@ -100,13 +107,13 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
         var attributes = File.GetAttributes(source);
         var isDirectory = attributes.HasFlag(FileAttributes.Directory);
         var isLink = attributes.HasFlag(FileAttributes.ReparsePoint);
-        var name = Path.GetFileName(source);
+        var name = request.DestinationName ?? Path.GetFileName(source);
         var destination = Path.Combine(directory, name);
         if (request.Resolution is EntryConflictResolution.Skip or EntryConflictResolution.Cancel)
         {
             return new(EntryTransferStatus.Skipped, destination, isDirectory);
         }
-        var resolvedSource = Path.Combine(TransferPaths.ResolveDirectory(parent), name);
+        var resolvedSource = Path.Combine(TransferPaths.ResolveDirectory(parent), Path.GetFileName(source));
         var resolvedDirectory = TransferPaths.ResolveDirectory(directory);
         var resolvedDestination = Path.Combine(resolvedDirectory, name);
         var mounts = DriveInfo.GetDrives().Select(drive => drive.RootDirectory.FullName).ToArray();
@@ -140,15 +147,26 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
             }
         }
 
+        TransferReceipt? receipt = null;
+        TransferReceipt? PrepareHistory(string path)
+        {
+            request.Expected?.CheckContents(path);
+            return request.RecordHistory && existing is null
+                ? TransferReceipt.Capture(source, destination, request.Operation, Path.GetDirectoryName(resolvedSource)!,
+                    resolvedDirectory, path)
+                : null;
+        }
+
         var rename = !request.VerifyTransferHash && request.Operation == EntryTransferOperation.Move &&
             TransferPaths.DefaultOperation([source], directory) == EntryTransferOperation.Move;
         // A same-volume rename preserves the entry itself, including its metadata.
         if (rename && existing is null)
         {
+            receipt = PrepareHistory(resolvedSource);
             try
             {
                 MoveEntry(source, destination, attributes);
-                return new(EntryTransferStatus.Completed, destination, isDirectory);
+                return new(EntryTransferStatus.Completed, destination, isDirectory) { Receipt = receipt };
             }
             catch (IOException) when (GetAttributes(destination) is null && GetAttributes(source) is not null)
             {
@@ -174,6 +192,10 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
                 // The staged entry is already on the destination volume. Verify it before publishing
                 // it, replacing an existing destination, or removing any part of the source.
                 VerifyCopy(resolvedSource, staged);
+            }
+            if (!rename)
+            {
+                receipt = PrepareHistory(staged);
             }
             if (existing is { } oldAttributes)
             {
@@ -231,7 +253,7 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
                 Directory.Delete(staging, recursive: true);
             }
         }
-        return new(EntryTransferStatus.Completed, destination, isDirectory);
+        return new(EntryTransferStatus.Completed, destination, isDirectory) { Receipt = receipt, Replaced = existing != null };
     }
 
     private static FileAttributes? GetAttributes(string path)

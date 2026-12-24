@@ -18,6 +18,7 @@ public sealed partial class MainWindow : Window
         TabList.AddHandler(PointerPressedEvent, OnTabPointerPressed, RoutingStrategies.Tunnel);
         InitializePinnedFolderDrag();
         InitializeEntryDrag();
+        InitializeClipboard();
     }
 
     private BrowserViewModel Browser => (BrowserViewModel)DataContext!;
@@ -122,6 +123,11 @@ public sealed partial class MainWindow : Window
     private async void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Handled)
+        {
+            return;
+        }
+        if ((e.Source as Visual)?.FindAncestorOfType<TextBox>(includeSelf: true) is null &&
+            TryHandleFileKey(e))
         {
             return;
         }
@@ -246,6 +252,7 @@ public sealed partial class MainWindow : Window
                         return;
                     }
                     await Clipboard.SetTextAsync(entry.FullPath);
+                    SetCut(null);
                     Browser.Report(tab, "Yol kopyalandı.");
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException
@@ -266,6 +273,7 @@ public sealed partial class MainWindow : Window
             menu.Items.Add(rename);
             menu.Items.Add(copy);
         }
+        AddFileCommands(menu, tab, parent, entry != null);
         menu.Open(EntryList);
     }
 
