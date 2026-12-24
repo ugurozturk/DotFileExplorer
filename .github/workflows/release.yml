@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   package:
-    runs-on: macos-self
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v7
         with:
