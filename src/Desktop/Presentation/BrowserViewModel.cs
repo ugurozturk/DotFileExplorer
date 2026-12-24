@@ -7,6 +7,7 @@ namespace DotFileExplorer.Presentation;
 
 public sealed class BrowserViewModel : INotifyPropertyChanged
 {
+    private readonly FileOperationHistory history = new();
     private readonly IRequestDispatcher dispatcher;
     private readonly ISettingsService? store;
     private readonly ObservableCollection<BrowserTab> tabs;
@@ -250,6 +251,7 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
             var path = folder
                 ? await dispatcher.DispatchAsync(new CreateDirectoryRequest(tab.CurrentPath, name))
                 : await dispatcher.DispatchAsync(new CreateTextFileRequest(tab.CurrentPath, name));
+            history.InvalidateRedo();
             await ReadLocationAsync(tab, tab.CurrentPath, NavigationKind.Visit);
             return path;
         }
@@ -260,18 +262,69 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         }
     }
 
-    public async Task TransferAsync(IReadOnlyList<string> sources, string destination, EntryTransferOperation operation,
+    public bool CanUndo => CanApplySettings && history.CanUndo;
+    public bool CanRedo => CanApplySettings && history.CanRedo;
+    public string UndoLabel => HistoryLabel(false);
+    public string RedoLabel => HistoryLabel(true);
+
+    private string HistoryLabel(bool repeat)
+    {
+        var verb = repeat ? "yinele" : "geri al";
+        return history.LastOperation(repeat) switch
+        {
+            EntryTransferOperation.Copy => $"Kopyalamayı {verb}",
+            EntryTransferOperation.Move => $"Taşımayı {verb}",
+            _ => repeat ? "Yinele" : "Geri al"
+        };
+    }
+
+    public Task UndoAsync() => ReplayAsync(false);
+    public Task RedoAsync() => ReplayAsync(true);
+
+    private async Task ReplayAsync(bool repeat)
+    {
+        if (!(repeat ? CanRedo : CanUndo)) return;
+        var paths = history.AffectedPaths(repeat);
+        IsTransferring = true;
+        try
+        {
+            Report(repeat ? "İşlem yineleniyor…" : "İşlem geri alınıyor…");
+            var (completed, error) = await history.ReplayAsync(repeat, dispatcher, Settings.VerifyTransferHash, RelocateFolder);
+            if (!repeat)
+            {
+                foreach (var entry in completed.Where(e => e.IsDirectory && e.Operation == EntryTransferOperation.Copy))
+                {
+                    foreach (var tab in tabs.Where(t => !t.IsHome && TransferPaths.Contains(entry.Destination, t.CurrentPath)))
+                    {
+                        tab.Navigate(Path.GetDirectoryName(entry.Destination), NavigationKind.Visit);
+                    }
+                }
+            }
+            await RefreshTransferLocationsAsync(paths, null);
+            var summary = $"{completed.Count} öğe {(repeat ? "yinelendi" : "geri alındı")}.";
+            Report(error is null ? summary : $"{summary} İşlem durduruldu. {error}");
+        }
+        finally
+        {
+            IsTransferring = false;
+            NotifyStateChanged();
+        }
+    }
+
+    public async Task<IReadOnlyList<string>> TransferAsync(IReadOnlyList<string> sources, string destination, EntryTransferOperation operation,
         Func<EntryTransferResult, Task<EntryConflictResolution>> resolveConflict,
         Func<string, Task>? warnVerificationFailure = null)
     {
         if (!CanApplySettings || sources.Count == 0)
         {
-            return;
+            return [];
         }
         var uniqueSources = sources.Distinct(StringComparer.Ordinal).ToArray();
         var origin = ActiveTab;
         IsTransferring = true;
-        var completed = 0;
+        var batch = new List<TransferReceipt>();
+        var overwritten = new List<string>();
+        var completed = new List<string>();
         var skipped = 0;
         var errors = new List<string>();
         try
@@ -283,11 +336,12 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
                 {
                     action += " ve SHA-256 ile doğrulanıyor";
                 }
-                Report(origin, $"{action}… {completed + skipped + errors.Count + 1}/{uniqueSources.Length}");
+                Report(origin, $"{action}… {completed.Count + skipped + errors.Count + 1}/{uniqueSources.Length}");
                 try
                 {
                     var request = new TransferEntryRequest(source, destination, operation)
                     {
+                        RecordHistory = true,
                         VerifyTransferHash = Settings.VerifyTransferHash
                     };
                     var result = await dispatcher.DispatchAsync(request);
@@ -302,7 +356,13 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
                     }
                     if (result.Status == EntryTransferStatus.Completed)
                     {
-                        completed++;
+                        completed.Add(source);
+                        if (result.Replaced)
+                        {
+                            overwritten.Add(result.DestinationPath);
+                            batch.RemoveAll(item => TransferPaths.Same(item.Destination, result.DestinationPath));
+                        }
+                        if (result.Receipt != null) batch.Add(result.Receipt);
                         if (operation == EntryTransferOperation.Move && result.IsDirectory)
                         {
                             RelocateFolder(source, result.DestinationPath);
@@ -326,8 +386,10 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
                     errors.Add($"{Path.GetFileName(source)}: {ex.Message}");
                 }
             }
+            if (completed.Count > 0) history.Record(batch, overwritten);
             await RefreshTransferLocationsAsync(uniqueSources, destination);
-            var summary = $"{completed} öğe {(operation == EntryTransferOperation.Copy ? "kopyalandı" : "taşındı")}.";
+            var summary = $"{completed.Count} öğe {(operation == EntryTransferOperation.Copy ? "kopyalandı" : "taşındı")}.";
+            if (completed.Count > batch.Count) summary += $" {completed.Count - batch.Count} öğe geri alınamaz.";
             if (skipped > 0)
             {
                 summary += $" {skipped} öğe atlandı.";
@@ -336,11 +398,12 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
             {
                 summary += $" {errors.Count} hata. {string.Join(" | ", errors)}";
             }
-            if (completed + skipped + errors.Count < uniqueSources.Length)
+            if (completed.Count + skipped + errors.Count < uniqueSources.Length)
             {
                 summary += " Aktarım iptal edildi.";
             }
             Report(origin, summary);
+            return completed;
         }
         finally
         {
@@ -361,6 +424,7 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         try
         {
             var result = await dispatcher.DispatchAsync(request);
+            if (result.Changes.Count > 0) history.InvalidateRedo();
             var folders = result.Changes.Where(x => x.IsDirectory)
                 .Select(x => (Source: Path.Combine(request.Parent, x.Name), Destination: Path.Combine(request.Parent, x.Target)))
                 .ToArray();
