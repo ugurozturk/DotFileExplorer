@@ -135,6 +135,36 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         return true;
     }
 
+    public IReadOnlyList<DriveEntry> Drives { get; private set; } = [];
+    private bool refreshingDrives;
+
+    internal async Task RefreshDrivesAsync(Func<IReadOnlyList<DriveEntry>> listDrives)
+    {
+        if (refreshingDrives)
+        {
+            return;
+        }
+
+        refreshingDrives = true;
+        try
+        {
+            var drives = await Task.Run(listDrives);
+            if (!Drives.SequenceEqual(drives))
+            {
+                Drives = drives;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Drives)));
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Keep the last snapshot until the next poll succeeds.
+        }
+        finally
+        {
+            refreshingDrives = false;
+        }
+    }
+
     public async Task InitializeAsync()
     {
         if (Settings.ResolvePath() is { Length: > 0 } path && Path.IsPathFullyQualified(path))
