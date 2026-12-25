@@ -178,16 +178,24 @@
             </StackPanel>
           </Button>
           <TextBlock Classes="caption" Margin="9,14,0,4" Text="Sürücüler"/>
-          <Button x:Name="DriveButton" Classes="nav" Click="OnDriveClick">
-            <StackPanel Orientation="Horizontal" Spacing="10">
-              <Viewbox Width="16" Height="16">
-                <Canvas Width="18" Height="18">
-                  <Path Data="{StaticResource Drive}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
-                </Canvas>
-              </Viewbox>
-              <TextBlock Text="Yerel disk"/>
-            </StackPanel>
-          </Button>
+          <ItemsControl ItemsSource="{Binding Drives}" IsEnabled="{Binding !IsBusy}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="browsing:DriveEntry">
+                <Button Classes="nav" HorizontalContentAlignment="Stretch" Click="OnDriveClick"
+                        ToolTip.Tip="{Binding FullPath}" AutomationProperties.Name="{Binding Name}"
+                        AutomationProperties.HelpText="{Binding FullPath}">
+                  <Grid ColumnDefinitions="16,*" ColumnSpacing="10">
+                    <Viewbox Width="16" Height="16">
+                      <Canvas Width="18" Height="18">
+                        <Path Data="{StaticResource Drive}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
+                      </Canvas>
+                    </Viewbox>
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
           <TextBlock Classes="caption" Margin="9,14,0,4" Text="Etiketler"/>
           <Button Classes="nav" IsEnabled="False">
             <StackPanel Orientation="Horizontal" Spacing="10">
@@ -231,16 +239,29 @@
               </StackPanel>
               <StackPanel>
                 <TextBlock Classes="section" Text="Sürücüler"/>
-                <Button x:Name="HomeDriveButton" Classes="card" HorizontalAlignment="Left" Click="OnDriveClick">
-                  <StackPanel Orientation="Vertical" Spacing="9">
-                    <Viewbox Width="23" Height="23" HorizontalAlignment="Left">
-                      <Canvas Width="18" Height="18">
-                        <Path Data="{StaticResource Drive}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
-                      </Canvas>
-                    </Viewbox>
-                    <TextBlock Text="Yerel disk"/>
-                  </StackPanel>
-                </Button>
+                <ItemsControl ItemsSource="{Binding Drives}" IsEnabled="{Binding !IsBusy}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel/>
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="browsing:DriveEntry">
+                      <Button Classes="card" HorizontalContentAlignment="Stretch" Click="OnDriveClick"
+                              ToolTip.Tip="{Binding FullPath}" AutomationProperties.Name="{Binding Name}"
+                              AutomationProperties.HelpText="{Binding FullPath}">
+                        <StackPanel Spacing="9">
+                          <Viewbox Width="23" Height="23" HorizontalAlignment="Left">
+                            <Canvas Width="18" Height="18">
+                              <Path Data="{StaticResource Drive}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
+                            </Canvas>
+                          </Viewbox>
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
               </StackPanel>
               <StackPanel>
                 <TextBlock Classes="section" Text="Etiketler"/>

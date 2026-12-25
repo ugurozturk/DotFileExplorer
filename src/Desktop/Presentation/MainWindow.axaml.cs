@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
+using Avalonia.Threading;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -13,7 +14,14 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Opened += async (_, _) => await Browser.InitializeAsync();
+        var driveTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        driveTimer.Tick += async (_, _) => await Browser.RefreshDrivesAsync(DriveCatalog.List);
+        Opened += async (_, _) =>
+        {
+            driveTimer.Start();
+            await Task.WhenAll(Browser.InitializeAsync(), Browser.RefreshDrivesAsync(DriveCatalog.List));
+        };
+        Closed += (_, _) => driveTimer.Stop();
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
         TabList.AddHandler(PointerPressedEvent, OnTabPointerPressed, RoutingStrategies.Tunnel);
         InitializePinnedFolderDrag();
@@ -83,10 +91,9 @@ public sealed partial class MainWindow : Window
 
     private async void OnDriveClick(object? sender, RoutedEventArgs args)
     {
-        var root = Path.GetPathRoot(Environment.CurrentDirectory);
-        if (root is not null)
+        if (sender is Button { DataContext: DriveEntry drive })
         {
-            await Browser.OpenDirectoryAsync(root);
+            await Browser.OpenDirectoryAsync(drive.FullPath);
         }
     }
 

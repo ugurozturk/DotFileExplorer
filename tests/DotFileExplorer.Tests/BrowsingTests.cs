@@ -25,6 +25,48 @@ public sealed class BrowsingTests : IDisposable
     private IRequestDispatcher Dispatcher => scope.ServiceProvider.GetRequiredService<IRequestDispatcher>();
 
     [Fact]
+    public async Task DrivesRefreshTogetherAndKeepTheLastSuccessfulSnapshotOnFailure()
+    {
+        var browser = new BrowserViewModel(Dispatcher);
+        var notifications = 0;
+        browser.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(browser.Drives))
+            {
+                notifications++;
+            }
+        };
+        var system = new DriveEntry("Yerel disk", "/");
+        var external = new DriveEntry("USB", "/Volumes/USB");
+        await browser.RefreshDrivesAsync(() => [system]);
+        await browser.RefreshDrivesAsync(() => [system, external]);
+        await browser.RefreshDrivesAsync(() => [system, external]);
+        await browser.RefreshDrivesAsync(() => throw new IOException());
+        Assert.Equal([system, external], browser.Drives);
+        Assert.Equal(2, notifications);
+
+        await browser.RefreshDrivesAsync(() => [system]);
+        Assert.Equal(system, Assert.Single(browser.Drives));
+        Assert.Equal(3, notifications);
+    }
+
+    [Fact]
+    public async Task DriveNavigationAndTransferUseTheSelectedPath()
+    {
+        var browser = new BrowserViewModel(Dispatcher);
+        var target = root.CreateSubdirectory("USB Disk");
+        var source = Path.Combine(root.FullName, "sample.txt");
+        await File.WriteAllTextAsync(source, "sample");
+        await browser.RefreshDrivesAsync(() => [new("USB Disk", target.FullName)]);
+        var drive = Assert.Single(browser.Drives);
+        await browser.OpenDirectoryAsync(drive.FullPath);
+        Assert.Equal(target.FullName, browser.CurrentPath);
+        await browser.TransferAsync([source], drive.FullPath, EntryTransferOperation.Copy,
+            _ => Task.FromResult(EntryConflictResolution.Cancel));
+        Assert.Equal(Path.Combine(target.FullName, "sample.txt"), Assert.Single(browser.Entries).FullPath);
+    }
+
+    [Fact]
     public async Task ListsImmediateChildrenWithFoldersFirstAndNamesSorted()
     {
         var zulu = root.CreateSubdirectory("Zulu");

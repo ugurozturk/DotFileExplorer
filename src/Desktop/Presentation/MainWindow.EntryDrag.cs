@@ -261,9 +261,9 @@ public sealed partial class MainWindow
         {
             return new(UpButton, Directory.GetParent(Browser.CurrentPath)!.FullName);
         }
-        if (button == DriveButton || button == HomeDriveButton)
+        if (button is { DataContext: DriveEntry drive })
         {
-            return new(button, Path.GetPathRoot(Environment.CurrentDirectory));
+            return new(button, drive.FullPath);
         }
         var row = hit.FindAncestorOfType<ListBoxItem>(includeSelf: true);
         if (row is { DataContext: BrowserTab { IsHome: false, IsBusy: false } tab } &&
