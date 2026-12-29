@@ -38,4 +38,12 @@ Geri alınamayanlar:
   <data name="UnsupportedIndex" xml:space="preserve"><value>İndeks sürümü desteklenmiyor.</value></data>
   <data name="UnsupportedLink" xml:space="preserve"><value>Bağlantı türü desteklenmiyor.</value></data>
   <data name="VerificationFailed" xml:space="preserve"><value>SHA-256 doğrulaması başarısız. Kaynak korundu. {0}</value></data>
+  <data name="ArchiveInvalid" xml:space="preserve"><value>Arşiv bozuk, biçimi desteklenmiyor veya uzantısıyla eşleşmiyor.</value></data>
+  <data name="ArchiveParts" xml:space="preserve"><value>Çok parçalı arşivler desteklenmiyor.</value></data>
+  <data name="ArchiveEncrypted" xml:space="preserve"><value>Parolalı arşivler desteklenmiyor.</value></data>
+  <data name="ArchiveLimit" xml:space="preserve"><value>Arşiv 100.000 öğe, 128 seviye veya 64 GiB açılmış veri sınırını aşıyor.</value></data>
+  <data name="ArchiveUnsafe" xml:space="preserve"><value>Seçimde veya arşivde güvensiz yol, bağlantı ya da çakışan ad var.</value></data>
+  <data name="ArchiveInside" xml:space="preserve"><value>Seçili klasörlerin dışında bir hedef seçin.</value></data>
+  <data name="ArchiveChanged" xml:space="preserve"><value>Seçim boş veya değişti. Arşivi yeniden açın ya da dosyaları tekrar seçin.</value></data>
+  <data name="ArchiveMissingFolder" xml:space="preserve"><value>Mevcut bir hedef klasör seçin.</value></data>
 </root>

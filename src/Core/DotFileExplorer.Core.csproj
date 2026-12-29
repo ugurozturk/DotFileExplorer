@@ -4,6 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="DotFileExplorer" />
+    <PackageReference Include="SharpCompress" Version="0.50.12" />
     <PackageReference Include="UO.Mediator" Version="2.4.4" />
     <InternalsVisibleTo Include="DotFileExplorer.Tests" />
   </ItemGroup>
