@@ -34,5 +34,22 @@ public sealed partial class PackagesWindow : Window
         Packages.ItemsSource = PackageInfo.ReadAll().OrderBy(package => package.Name, StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
+    private async void OnNotices(object? sender, RoutedEventArgs args)
+    {
+        using var reader = new StreamReader(typeof(PackagesWindow).Assembly
+            .GetManifestResourceStream("DotFileExplorer.ArchiveNotices")!);
+        var window = new Window
+        {
+            Title = Strings.ArchiveNotices, Width = 660, Height = 520,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new TextBox
+            {
+                Margin = new(16), Text = reader.ReadToEnd(), IsReadOnly = true,
+                AcceptsReturn = true, TextWrapping = Avalonia.Media.TextWrapping.Wrap
+            }
+        };
+        await window.ShowDialog(this);
+    }
+
     private void OnClose(object? sender, RoutedEventArgs args) => Close();
 }

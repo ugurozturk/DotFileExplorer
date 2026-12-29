@@ -292,4 +292,16 @@
   <data name="WaitForOperations" xml:space="preserve"><value>Klasör işlemleri devam ediyor. İşlemler tamamlandığında güncellemeyi başlatın.</value></data>
   <data name="WriteDenied" xml:space="preserve"><value>Bu klasöre yazma izni yok.</value></data>
   <data name="MonitorUnavailable" xml:space="preserve"><value>Bazı klasörler izlenemiyor. Periyodik tarama kullanılacak.</value></data>
+  <data name="ArchiveOpen" xml:space="preserve"><value>Arşivi aç</value></data>
+  <data name="ArchiveCreate" xml:space="preserve"><value>Arşiv oluştur…</value></data>
+  <data name="ArchiveExtract" xml:space="preserve"><value>Klasöre çıkar…</value></data>
+  <data name="ArchiveAll" xml:space="preserve"><value>Tümünü çıkar</value></data>
+  <data name="ArchiveSelected" xml:space="preserve"><value>Seçilenleri çıkar</value></data>
+  <data name="ArchiveDestination" xml:space="preserve"><value>Yeni dosya veya klasör yolu</value></data>
+  <data name="ArchiveProgress" xml:space="preserve"><value>{0} • {1}</value></data>
+  <data name="ArchiveNotices" xml:space="preserve"><value>Arşiv lisansları</value></data>
+  <data name="ArchiveReading" xml:space="preserve"><value>Arşiv okunuyor…</value></data>
+  <data name="ArchiveFailed" xml:space="preserve"><value>Arşiv işlenemedi. Dosyayı ve boş disk alanını kontrol edin.</value></data>
+  <data name="ArchivePath" xml:space="preserve"><value>Yeni bir adla tam yol girin.</value></data>
+  <data name="ArchiveWorking" xml:space="preserve"><value>İşleniyor…</value></data>
 </root>

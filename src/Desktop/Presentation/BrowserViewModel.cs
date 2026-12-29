@@ -224,6 +224,15 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         NotifyStateChanged();
     }
 
+    internal IRequestDispatcher ArchiveDispatcher => dispatcher;
+
+    internal async Task ArchiveCompletedAsync(string path)
+    {
+        history.InvalidateRedo();
+        await RefreshTransferLocationsAsync([path], null);
+        NotifyStateChanged();
+    }
+
     public Task RefreshAsync() => IsHome || IsBusy ? Task.CompletedTask : NavigateAsync(ActiveTab, CurrentPath);
 
     public async Task ApplySettingsAsync(ExplorerSettings settings)

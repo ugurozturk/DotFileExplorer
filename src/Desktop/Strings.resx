@@ -292,4 +292,16 @@
   <data name="WaitForOperations" xml:space="preserve"><value>Folder operations are in progress. Start the update once they finish.</value></data>
   <data name="WriteDenied" xml:space="preserve"><value>No write permission for this folder.</value></data>
   <data name="MonitorUnavailable" xml:space="preserve"><value>Some folders cannot be monitored. Periodic scanning will be used.</value></data>
+  <data name="ArchiveOpen" xml:space="preserve"><value>Open archive</value></data>
+  <data name="ArchiveCreate" xml:space="preserve"><value>Create archive…</value></data>
+  <data name="ArchiveExtract" xml:space="preserve"><value>Extract to folder…</value></data>
+  <data name="ArchiveAll" xml:space="preserve"><value>Extract all</value></data>
+  <data name="ArchiveSelected" xml:space="preserve"><value>Extract selection</value></data>
+  <data name="ArchiveDestination" xml:space="preserve"><value>New file or folder path</value></data>
+  <data name="ArchiveProgress" xml:space="preserve"><value>{0} • {1}</value></data>
+  <data name="ArchiveNotices" xml:space="preserve"><value>Archive licenses</value></data>
+  <data name="ArchiveReading" xml:space="preserve"><value>Reading archive…</value></data>
+  <data name="ArchiveFailed" xml:space="preserve"><value>Could not process this archive. Check the file and available disk space.</value></data>
+  <data name="ArchivePath" xml:space="preserve"><value>Enter a full path with a new name.</value></data>
+  <data name="ArchiveWorking" xml:space="preserve"><value>Processing…</value></data>
 </root>

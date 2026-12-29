@@ -1,0 +1,49 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:lang="using:DotFileExplorer"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:archives="using:DotFileExplorer.Core.Archives"
+        x:Class="DotFileExplorer.Presentation.ArchiveWindow"
+        Width="720" Height="540" MinWidth="540" MinHeight="360"
+        WindowStartupLocation="CenterOwner" RequestedThemeVariant="Dark" Background="#2C2D31">
+  <Grid Margin="22,18" RowDefinitions="*,Auto,Auto,Auto" RowSpacing="12">
+    <Grid x:Name="ContentsPanel" RowDefinitions="Auto,*" RowSpacing="10">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+        <Button x:Name="Up" Content="{x:Static lang:Strings.Up}" Click="OnUp"/>
+        <TextBlock Grid.Column="1" x:Name="Location" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      </Grid>
+      <ListBox Grid.Row="1" x:Name="Entries" SelectionMode="Multiple,Toggle"
+               KeyDown="OnEntryKey" SelectionChanged="OnSelection">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="archives:ArchiveItem">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Background="Transparent" DoubleTapped="OnEnter">
+              <TextBlock Text="▸" IsVisible="{Binding IsDirectory}" Foreground="#9CCBFF"/>
+              <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Column="2" Text="{Binding Size, StringFormat='{}{0:N0} B'}" Opacity="0.7"
+                         IsVisible="{Binding !IsDirectory}"/>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+    <ListBox x:Name="Sources" IsVisible="False"/>
+    <Grid Grid.Row="1" x:Name="Target" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,Auto"
+          ColumnSpacing="8" RowSpacing="6">
+      <TextBlock Grid.ColumnSpan="3" Text="{x:Static lang:Strings.ArchiveDestination}"/>
+      <TextBox Grid.Row="1" x:Name="Destination"/>
+      <ComboBox Grid.Row="1" Grid.Column="1" x:Name="Format" SelectedIndex="0" SelectionChanged="OnFormat">
+        <ComboBoxItem Content="ZIP"/>
+        <ComboBoxItem Content="7z"/>
+      </ComboBox>
+      <Button Grid.Row="1" Grid.Column="2" Content="{x:Static lang:Strings.ChooseFolder}" Click="OnChoose"/>
+    </Grid>
+    <StackPanel Grid.Row="2" Spacing="6">
+      <ProgressBar x:Name="Activity" IsIndeterminate="True" IsVisible="False" Height="4"/>
+      <TextBlock x:Name="Status" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis"/>
+    </StackPanel>
+    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="Cancel" Content="{x:Static lang:Strings.Close}" Click="OnCancel"/>
+      <Button x:Name="ExtractSelected" Content="{x:Static lang:Strings.ArchiveSelected}" Click="OnSelected"/>
+      <Button x:Name="Submit" Click="OnSubmit" Classes="accent"/>
+    </StackPanel>
+  </Grid>
+</Window>

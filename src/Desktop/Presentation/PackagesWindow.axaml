@@ -29,6 +29,9 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </ScrollViewer>
-    <Button Grid.Row="3" Content="{x:Static lang:Strings.Close}" HorizontalAlignment="Right" IsCancel="True" Click="OnClose"/>
+    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+      <Button Content="{x:Static lang:Strings.ArchiveNotices}" Click="OnNotices"/>
+      <Button Content="{x:Static lang:Strings.Close}" HorizontalAlignment="Right" IsCancel="True" Click="OnClose"/>
+    </StackPanel>
   </Grid>
 </Window>

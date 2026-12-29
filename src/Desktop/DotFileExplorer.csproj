@@ -13,6 +13,7 @@
     <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />
+    <EmbeddedResource Include="../../ARCHIVE-NOTICES.txt" LogicalName="DotFileExplorer.ArchiveNotices" />
     <EmbeddedResource Include="../../LICENSE" LogicalName="DotFileExplorer.LICENSE" />
     <EmbeddedResource Include="$(IntermediateOutputPath)ThirdPartyPackages.txt" LogicalName="DotFileExplorer.ThirdPartyPackages" />
     <ProjectReference Include="../Indexer/DotFileExplorer.Indexer.csproj" />

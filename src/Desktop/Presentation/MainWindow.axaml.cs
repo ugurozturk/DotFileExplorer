@@ -1,3 +1,4 @@
+using DotFileExplorer.Core.Archives;
 using Avalonia;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
@@ -105,10 +106,10 @@ public sealed partial class MainWindow : Window
 
     private async void OnEntryDoubleTapped(object? sender, TappedEventArgs args)
     {
-        if (sender is Grid { DataContext: DirectoryEntry { IsDirectory: true } entry })
+        if (sender is Grid { DataContext: DirectoryEntry entry } && CanOpenEntry(entry))
         {
             args.Handled = true;
-            await Browser.OpenDirectoryAsync(entry.FullPath);
+            await OpenEntryAsync(entry);
         }
     }
 
@@ -120,10 +121,10 @@ public sealed partial class MainWindow : Window
             await ShowRenameAsync();
             return;
         }
-        if (args.Key == Key.Enter && sender is ListBox { SelectedItem: DirectoryEntry { IsDirectory: true } entry })
+        if (args.Key == Key.Enter && sender is ListBox { SelectedItem: DirectoryEntry entry } && CanOpenEntry(entry))
         {
             args.Handled = true;
-            await Browser.OpenDirectoryAsync(entry.FullPath);
+            await OpenEntryAsync(entry);
         }
     }
 
@@ -280,8 +281,39 @@ public sealed partial class MainWindow : Window
             menu.Items.Add(rename);
             menu.Items.Add(copy);
         }
+        if (entry is not null)
+        {
+            var selection = EntryList.SelectedItems?.OfType<DirectoryEntry>().ToArray() ?? [];
+            if (selection.Length == 1 && !entry.IsDirectory && ArchiveFormats.CanOpen(entry.FullPath))
+            {
+                var open = new MenuItem { Header = Strings.ArchiveOpen };
+                open.Click += async (_, _) => await OpenEntryAsync(entry);
+                var extract = new MenuItem { Header = Strings.ArchiveExtract };
+                extract.Click += async (_, _) => await ShowArchiveAsync(selection, ArchiveAction.Extract);
+                menu.Items.Insert(0, open);
+                menu.Items.Insert(1, extract);
+            }
+            var create = new MenuItem { Header = Strings.ArchiveCreate };
+            create.Click += async (_, _) => await ShowArchiveAsync(selection, ArchiveAction.Create);
+            menu.Items.Add(create);
+        }
         AddFileCommands(menu, tab, parent, entry != null);
         menu.Open(EntryList);
+    }
+
+    private static bool CanOpenEntry(DirectoryEntry entry) =>
+        entry.IsDirectory || ArchiveFormats.CanOpen(entry.FullPath);
+
+    private Task OpenEntryAsync(DirectoryEntry entry) => entry.IsDirectory
+        ? Browser.OpenDirectoryAsync(entry.FullPath)
+        : ShowArchiveAsync([entry], ArchiveAction.Browse);
+
+    private async Task ShowArchiveAsync(DirectoryEntry[] selection, ArchiveAction action)
+    {
+        if (!Browser.CanApplySettings || selection.Length == 0) return;
+        var dialog = new ArchiveWindow(Browser.ArchiveDispatcher, selection, action);
+        if (await dialog.ShowDialog<string?>(this) is { } path)
+            await Browser.ArchiveCompletedAsync(path);
     }
 
     private async Task ShowRenameAsync()

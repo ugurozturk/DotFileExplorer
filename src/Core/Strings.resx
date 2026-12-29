@@ -38,4 +38,12 @@ Could not undo the following changes:
   <data name="UnsupportedIndex" xml:space="preserve"><value>Unsupported index version.</value></data>
   <data name="UnsupportedLink" xml:space="preserve"><value>Unsupported link type.</value></data>
   <data name="VerificationFailed" xml:space="preserve"><value>SHA-256 verification failed. The source was preserved. {0}</value></data>
+  <data name="ArchiveInvalid" xml:space="preserve"><value>The archive is damaged, unsupported, or does not match its extension.</value></data>
+  <data name="ArchiveParts" xml:space="preserve"><value>Multi-part archives are not supported.</value></data>
+  <data name="ArchiveEncrypted" xml:space="preserve"><value>Password-protected archives are not supported.</value></data>
+  <data name="ArchiveLimit" xml:space="preserve"><value>Archive exceeds the limit of 100,000 items, 128 levels or 64 GiB uncompressed.</value></data>
+  <data name="ArchiveUnsafe" xml:space="preserve"><value>Unsafe path, link or conflicting name in the selection or archive.</value></data>
+  <data name="ArchiveInside" xml:space="preserve"><value>Choose a destination outside the selected folders.</value></data>
+  <data name="ArchiveChanged" xml:space="preserve"><value>The selection is empty or has changed. Reopen the archive or select the files again.</value></data>
+  <data name="ArchiveMissingFolder" xml:space="preserve"><value>Choose an existing destination folder.</value></data>
 </root>

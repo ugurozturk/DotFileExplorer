@@ -9,6 +9,12 @@ public sealed class PackageInfoTests
     public void EmbeddedPackagesIncludeDesktopCoreAndTransitiveDependencies()
     {
         var packages = PackageInfo.ReadAll().ToArray();
+        Assert.Contains(packages, p => p.Name == "SharpCompress" && p.Version == "0.50.12" && p.License == "MIT");
+        using var notices = new StreamReader(typeof(PackageInfo).Assembly
+            .GetManifestResourceStream("DotFileExplorer.ArchiveNotices")!);
+        var text = notices.ReadToEnd();
+        Assert.Contains("Adam Hathcock", text, StringComparison.Ordinal);
+        Assert.Contains("UnRAR source code", text, StringComparison.Ordinal);
         Assert.Contains(packages, p => p.Name == "Avalonia.Desktop" && p.License == "MIT");
         Assert.Contains(packages, p => p.Name == "UO.Mediator");
         Assert.Contains(packages, p => p.Name == "Avalonia");
