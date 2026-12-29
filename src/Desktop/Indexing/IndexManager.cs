@@ -9,6 +9,12 @@ namespace DotFileExplorer.Indexing;
 
 internal static class IndexManager
 {
+    internal static string ErrorMessage(string error) => error switch
+    {
+        IndexStatus.MonitorUnavailable or "Bazı klasörler izlenemiyor. Periyodik tarama kullanılacak." => Strings.MonitorUnavailable,
+        _ => error
+    };
+
     internal static readonly string Data = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify), "DotFileExplorer");
 
@@ -34,7 +40,7 @@ internal static class IndexManager
     private static Process Start(string argument = "--indexer") => Process.Start(new ProcessStartInfo(Environment.ProcessPath!)
     {
         UseShellExecute = false, CreateNoWindow = true, ArgumentList = { argument }
-    }) ?? throw new IOException("İndeksleme servisi başlatılamadı.");
+    }) ?? throw new IOException(Strings.ServiceStartFailed);
 
     internal static async Task EnsureAsync(IndexOptions options)
     {
@@ -45,7 +51,7 @@ internal static class IndexManager
             if (await Client.SendAsync(IndexCommand.Status) != null) return;
             await Task.Delay(100);
         }
-        throw new IOException("İndeksleme servisi başlatılamadı.");
+        throw new IOException(Strings.ServiceStartFailed);
     }
 
     internal static async Task ConfigureAsync(IndexOptions options)
@@ -55,7 +61,7 @@ internal static class IndexManager
         {
             using var cleanup = Start("--prune-index");
             await cleanup.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(30));
-            if (cleanup.ExitCode != 0) throw new IOException("Kaldırılan klasörlerin indeksi temizlenemedi.");
+            if (cleanup.ExitCode != 0) throw new IOException(Strings.PruneFailed);
         }
         else await EnsureAsync(options);
         await LoginRegistration.SetAsync(options.Active && options.StartAtLogin, Environment.ProcessPath!);

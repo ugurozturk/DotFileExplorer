@@ -81,7 +81,7 @@ internal sealed record UpdateInstallation(string Target, string ExecutableRelati
             File.GetAttributes(Target).HasFlag(FileAttributes.ReparsePoint) ||
             File.GetAttributes(Executable).HasFlag(FileAttributes.ReparsePoint))
         {
-            throw new InvalidOperationException("Kurulum konumu güncellenemiyor.");
+            throw new InvalidOperationException(Strings.LocationUnsupported);
         }
         if (OperatingSystem.IsLinux())
         {
@@ -97,7 +97,7 @@ internal sealed record UpdateInstallation(string Target, string ExecutableRelati
         // Extra files (including symlinks) must never be removed with the old installation.
         if (!MatchesManifest(directory, expected))
         {
-            throw new InvalidOperationException("Kurulum klasöründe paket dışı dosyalar var. Güncellemeyi elle kurun.");
+            throw new InvalidOperationException(Strings.ExtraFiles);
         }
     }
 
@@ -165,7 +165,7 @@ internal sealed record UpdateInstallation(string Target, string ExecutableRelati
         var executable = IsFile ? staged : Path.Combine(staged, ExecutableRelativePath);
         if (!File.Exists(executable))
         {
-            throw new InvalidDataException("Güncelleme paketinde çalıştırılabilir dosya bulunamadı.");
+            throw new InvalidDataException(Strings.MissingExecutable);
         }
         return staged;
     }
@@ -183,7 +183,7 @@ internal sealed record UpdateInstallation(string Target, string ExecutableRelati
             if (!path.StartsWith(root + "DotFileExplorer-linux-x64/", StringComparison.Ordinal) &&
                 path != root + "DotFileExplorer-linux-x64")
             {
-                throw new InvalidDataException("Arşivde geçersiz dosya yolu var.");
+                throw new InvalidDataException(Strings.InvalidArchivePath);
             }
             if (entry.EntryType == TarEntryType.Directory)
             {
@@ -196,7 +196,7 @@ internal sealed record UpdateInstallation(string Target, string ExecutableRelati
             }
             else
             {
-                throw new InvalidDataException("Arşivde desteklenmeyen dosya türü var.");
+                throw new InvalidDataException(Strings.InvalidArchiveType);
             }
         }
     }
@@ -221,7 +221,7 @@ internal sealed record UpdateInstallation(string Target, string ExecutableRelati
         {
             info.ArgumentList.Add(argument);
         }
-        using var process = Process.Start(info) ?? throw new IOException("Güncelleme aracı başlatılamadı.");
+        using var process = Process.Start(info) ?? throw new IOException(Strings.HelperStartFailed);
         var output = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
         var errors = process.StandardError.ReadToEndAsync(CancellationToken.None);
         // Finish mount/copy operations before removing their temporary directories.
@@ -230,7 +230,7 @@ internal sealed record UpdateInstallation(string Target, string ExecutableRelati
         var error = await errors.ConfigureAwait(false);
         if (process.ExitCode != 0)
         {
-            throw new IOException($"Güncelleme aracı başarısız: {error.Trim()}");
+            throw new IOException(TextFormat.Format(Strings.HelperFailed, error.Trim()));
         }
         cancellationToken.ThrowIfCancellationRequested();
     }
@@ -247,7 +247,7 @@ internal static partial class InstallationSwap
             : RenameLinux(atCurrentWorkingDirectory, target, atCurrentWorkingDirectory, staged, exchange);
         if (result != 0)
         {
-            throw new IOException("Kurulum değiştirilemedi.", new Win32Exception(Marshal.GetLastPInvokeError()));
+            throw new IOException(Strings.InstallFailed, new Win32Exception(Marshal.GetLastPInvokeError()));
         }
     }
 

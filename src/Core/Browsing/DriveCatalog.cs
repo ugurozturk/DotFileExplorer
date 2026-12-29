@@ -38,7 +38,7 @@ public static class DriveCatalog
 
     internal static IReadOnlyList<DriveEntry> WithSystemRoot(IEnumerable<DriveEntry> drives, string root)
     {
-        var name = root == "/" ? "Yerel disk" : $"Yerel disk ({root.TrimEnd('\\')})";
+        var name = root == "/" ? Strings.LocalDisk : $"{Strings.LocalDisk} ({root.TrimEnd('\\')})";
         var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
         return drives.OrderBy(drive => drive.Name, StringComparer.CurrentCultureIgnoreCase)
             .Prepend(new(name, root))

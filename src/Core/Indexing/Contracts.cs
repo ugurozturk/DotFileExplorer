@@ -25,7 +25,10 @@ public sealed record IndexOptions
 
 public enum IndexCommand { Status, Pause, Resume, Rebuild, Refresh, Shutdown }
 
-public sealed record IndexStatus(int Count, int Pending, bool Paused, DateTimeOffset? Verified, string? Error);
+public sealed record IndexStatus(int Count, int Pending, bool Paused, DateTimeOffset? Verified, string? Error)
+{
+    public const string MonitorUnavailable = "MonitorUnavailable";
+}
 
 public interface IIndexerClient
 {

@@ -63,7 +63,7 @@ internal sealed class FileOperationHistory
                     var request = entry.ReplayRequest(repeat, verify);
                     var result = await dispatcher.DispatchAsync(request);
                     if (result.Status != EntryTransferStatus.Completed)
-                        throw new IOException($"Hedef kullanılamıyor: {result.DestinationPath}");
+                        throw new IOException(TextFormat.Format(Strings.DestinationUnavailable, result.DestinationPath));
                     if (entry.IsDirectory && entry.Operation == EntryTransferOperation.Move)
                         relocate(request.SourcePath, result.DestinationPath);
                 }

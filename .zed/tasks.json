@@ -1,0 +1,21 @@
+[
+  {
+    "label": "DotFileExplorer: Build",
+    "command": "dotnet",
+    "args": ["build", "DotFileExplorer.slnx", "--configuration", "Debug"],
+    "cwd": "${ZED_WORKTREE_ROOT}"
+  },
+  {
+    "label": "DotFileExplorer: Run",
+    "command": "dotnet",
+    "args": ["run", "--project", "src/Desktop/DotFileExplorer.csproj"],
+    "cwd": "${ZED_WORKTREE_ROOT}",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "DotFileExplorer: Test",
+    "command": "dotnet",
+    "args": ["test", "DotFileExplorer.slnx"],
+    "cwd": "${ZED_WORKTREE_ROOT}"
+  }
+]

@@ -16,6 +16,7 @@ public sealed class BrowsingTests : IDisposable
 
     public BrowsingTests()
     {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr");
         var services = new ServiceCollection();
         services.AddUOMediator(typeof(ListDirectoryHandler).Assembly);
         provider = services.BuildServiceProvider(validateScopes: true);

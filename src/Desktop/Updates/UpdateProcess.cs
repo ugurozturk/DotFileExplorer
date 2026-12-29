@@ -35,7 +35,7 @@ internal static class UpdateProcess
     public static void DisableUpdates()
     {
         CanApplyUpdates = false;
-        StartupResult = "Güncelleme için gereken uygulama verisi dizinine erişilemiyor.";
+        StartupResult = Strings.DataUnavailable;
     }
 
     public static void MarkReady()
@@ -68,7 +68,7 @@ internal static class UpdateProcess
             cancellationToken.ThrowIfCancellationRequested();
             if (!canRestart())
             {
-                throw new InvalidOperationException("Klasör işlemleri devam ediyor. İşlemler tamamlandığında tekrar deneyin.");
+                throw new InvalidOperationException(Strings.RetryLater);
             }
             var request = new UpdateRequest(installation, stage, staged, work, Environment.ProcessId);
             var requestFile = Path.Combine(work, "request.json");
@@ -76,7 +76,7 @@ internal static class UpdateProcess
             cancellationToken.ThrowIfCancellationRequested();
             if (!canRestart())
             {
-                throw new InvalidOperationException("Klasör işlemleri devam ediyor. İşlemler tamamlandığında tekrar deneyin.");
+                throw new InvalidOperationException(Strings.RetryLater);
             }
             using var process = Start(helper, work, [ApplyArgument, requestFile]);
             started = true;
@@ -93,7 +93,7 @@ internal static class UpdateProcess
     public static int Apply(string requestFile)
     {
         var request = JsonSerializer.Deserialize<UpdateRequest>(File.ReadAllText(requestFile))
-            ?? throw new InvalidDataException("Güncelleme isteği okunamadı.");
+            ?? throw new InvalidDataException(Strings.RequestFailed);
         if (Path.GetDirectoryName(request.Work) != UpdateInstallation.DataDirectory ||
             requestFile != Path.Combine(request.Work, "request.json") ||
             request.Installation != UpdateInstallation.Locate(request.Installation.Executable) ||
@@ -101,7 +101,7 @@ internal static class UpdateProcess
             !Path.GetFileName(request.Stage).StartsWith(".DotFileExplorer-update-", StringComparison.Ordinal) ||
             request.Staged != Path.Combine(request.Stage, Path.GetFileName(request.Installation.Target)))
         {
-            throw new InvalidDataException("Güncelleme isteğinin kurulum konumu geçersiz.");
+            throw new InvalidDataException(Strings.InvalidInstallation);
         }
         return ApplyRequest(request, UpdateInstallation.DataDirectory, stopIndexer: true);
     }
@@ -146,10 +146,10 @@ internal static class UpdateProcess
                 swapped = true;
             }
             using var updated = Start(installation.Executable, Path.GetDirectoryName(installation.Executable)!,
-                [], ready, "DotFileExplorer güncellendi.");
+                [], ready, Strings.Updated);
             if (!WaitUntilReady(updated, ready))
             {
-                throw new InvalidOperationException("Yeni sürüm başlatılamadı.");
+                throw new InvalidOperationException(Strings.LaunchFailed);
             }
             committed = true;
         }
@@ -173,7 +173,7 @@ internal static class UpdateProcess
                 }
                 catch (Exception rollbackError) when (IsUpdateFailure(rollbackError))
                 {
-                    error += $" Eski kurulum geri yüklenemedi. Yedek: {backup}. {rollbackError.Message}";
+                    error += TextFormat.Format(Strings.RollbackFailed, backup, rollbackError.Message);
                 }
             }
         }
@@ -188,7 +188,7 @@ internal static class UpdateProcess
                 try
                 {
                     using var restarted = Start(installation.Executable, Path.GetDirectoryName(installation.Executable)!,
-                        [], result: $"Güncelleme başarısız: {error}");
+                        [], result: TextFormat.Format(Strings.Failure, error));
                 }
                 catch (Exception ex) when (IsUpdateFailure(ex))
                 {
@@ -212,7 +212,7 @@ internal static class UpdateProcess
         }
         else if (File.Exists(backup))
         {
-            throw new IOException($"Kurulum değiştirilemedi. Yedek korundu: {backup}");
+            throw new IOException(TextFormat.Format(Strings.BackupPreserved, backup));
         }
     }
 
@@ -223,7 +223,7 @@ internal static class UpdateProcess
             using var parent = Process.GetProcessById(id);
             if (!parent.WaitForExit(60000))
             {
-                throw new IOException("Uygulamanın kapanması beklenirken zaman aşımı oluştu.");
+                throw new IOException(Strings.ExitTimeout);
             }
         }
         catch (ArgumentException)
@@ -270,7 +270,7 @@ internal static class UpdateProcess
         {
             info.Environment[ResultVariable] = result;
         }
-        return Process.Start(info) ?? throw new IOException("Uygulama başlatılamadı.");
+        return Process.Start(info) ?? throw new IOException(Strings.StartFailed);
     }
 
     public static bool IsUpdateFailure(Exception exception) =>

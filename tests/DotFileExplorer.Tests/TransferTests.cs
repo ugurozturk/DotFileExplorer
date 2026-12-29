@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.ExceptionServices;
 using DotFileExplorer.Core.Browsing;
 using DotFileExplorer.Presentation;
@@ -10,6 +11,11 @@ namespace DotFileExplorer.Tests;
 
 public sealed class TransferTests : IDisposable
 {
+    public TransferTests()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr");
+    }
+
     private readonly DirectoryInfo root = Directory.CreateTempSubdirectory();
     private readonly TransferEntryHandler handler = new();
 

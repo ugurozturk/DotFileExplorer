@@ -30,6 +30,8 @@ for rid in osx-arm64 osx-x64; do
     plutil -insert CFBundleExecutable -string DotFileExplorer "$plist"
     plutil -insert CFBundleIdentifier -string com.github.ugurozturk.DotFileExplorer "$plist"
     plutil -insert CFBundlePackageType -string APPL "$plist"
+    plutil -insert CFBundleDevelopmentRegion -string en "$plist"
+    plutil -insert CFBundleLocalizations -json '["en","tr"]' "$plist"
     plutil -insert CFBundleShortVersionString -string "$bundle_version" "$plist"
     plutil -insert CFBundleVersion -string "${GITHUB_RUN_NUMBER:-1}" "$plist"
     plutil -insert NSHighResolutionCapable -bool YES "$plist"

@@ -165,7 +165,7 @@ public sealed partial class MainWindow
                     : await StorageProvider.TryGetFileFromPathAsync(entry.FullPath);
                 if (item is null)
                 {
-                    Browser.Report($"Öğe sürüklenemedi: {entry.Name}");
+                    Browser.Report(TextFormat.Format(Strings.DragFailed, entry.Name));
                     return;
                 }
                 storageItems.Add(item);
@@ -188,7 +188,7 @@ public sealed partial class MainWindow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException
             or System.Runtime.InteropServices.ExternalException)
         {
-            Browser.Report($"Sürükle bırak işlemi tamamlanamadı: {ex.Message}");
+            Browser.Report(TextFormat.Format(Strings.DropFailed, ex.Message));
         }
         finally
         {
@@ -386,11 +386,11 @@ public sealed partial class MainWindow
     {
         var dialog = new Window
         {
-            Title = "Aktarım doğrulama hatası", Width = 480, SizeToContent = SizeToContent.Height,
+            Title = Strings.TransferError, Width = 480, SizeToContent = SizeToContent.Height,
             CanResize = false, RequestedThemeVariant = ActualThemeVariant,
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
-        var close = new Button { Content = "Tamam", IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right };
+        var close = new Button { Content = Strings.OK, IsDefault = true, IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => dialog.Close();
         dialog.Content = new StackPanel
         {
@@ -408,9 +408,9 @@ public sealed partial class MainWindow
             return;
         }
         var valid = effect != DragDropEffects.None && target is not null;
-        var action = valid ? target!.PinInsertion >= 0 ? "Sabitle" :
-            effect == DragDropEffects.Copy ? "Kopyala" : "Taşı" : "Bu alana bırakılamaz";
-        FolderDragPreviewName.Text = $"{action} · {(paths.Length == 1 ? Path.GetFileName(paths[0]) : $"{paths.Length} öğe")}";
+        var action = valid ? target!.PinInsertion >= 0 ? Strings.Pin :
+            effect == DragDropEffects.Copy ? Strings.Copy : Strings.Move : Strings.InvalidDrop;
+        FolderDragPreviewName.Text = $"{action} · {(paths.Length == 1 ? Path.GetFileName(paths[0]) : TextFormat.Count(Strings.ItemsOne, Strings.Items, paths.Length))}";
         FolderDragPreviewIcon.Foreground = Brush.Parse(valid ? "#91BCFF" : "#F0A09A");
         FolderDragPreview.IsVisible = true;
         FolderDragPreview.Measure(Size.Infinity);
@@ -450,7 +450,7 @@ public sealed partial class MainWindow
     {
         var dialog = new Window
         {
-            Title = "Aynı isimde öğe var", Width = 480, SizeToContent = SizeToContent.Height,
+            Title = Strings.Conflict, Width = 480, SizeToContent = SizeToContent.Height,
             CanResize = false, RequestedThemeVariant = ActualThemeVariant,
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
@@ -461,17 +461,17 @@ public sealed partial class MainWindow
             button.Click += (_, _) => dialog.Close(resolution);
             buttons.Children.Add(button);
         }
-        AddChoice("İptal", EntryConflictResolution.Cancel);
-        AddChoice("Atla", EntryConflictResolution.Skip);
-        AddChoice("İkisini de tut", EntryConflictResolution.KeepBoth);
-        AddChoice("Üzerine yaz…", EntryConflictResolution.Replace, conflict.CanReplace);
+        AddChoice(Strings.Cancel, EntryConflictResolution.Cancel);
+        AddChoice(Strings.Skip, EntryConflictResolution.Skip);
+        AddChoice(Strings.KeepBoth, EntryConflictResolution.KeepBoth);
+        AddChoice(Strings.ConfirmReplace, EntryConflictResolution.Replace, conflict.CanReplace);
         dialog.Content = new StackPanel
         {
             Margin = new Thickness(20), Spacing = 14,
             Children =
             {
-                new TextBlock { Text = $"{conflict.DestinationPath} zaten var.", TextWrapping = TextWrapping.Wrap },
-                new TextBlock { Text = "Üzerine yazma geri alınamaz.",
+                new TextBlock { Text = TextFormat.Format(Strings.Exists, conflict.DestinationPath), TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = Strings.ReplaceWarning,
                     TextWrapping = TextWrapping.Wrap, IsVisible = conflict.CanReplace },
                 buttons
             }
@@ -482,12 +482,12 @@ public sealed partial class MainWindow
 
         var confirmation = new Window
         {
-            Title = "Bu işlem geri alınamaz", Width = 480, SizeToContent = SizeToContent.Height,
+            Title = Strings.Irreversible, Width = 480, SizeToContent = SizeToContent.Height,
             CanResize = false, RequestedThemeVariant = ActualThemeVariant,
             WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
-        var cancel = new Button { Content = "İptal", IsCancel = true, IsDefault = true };
-        var replace = new Button { Content = "Üzerine yaz" };
+        var cancel = new Button { Content = Strings.Cancel, IsCancel = true, IsDefault = true };
+        var replace = new Button { Content = Strings.Replace };
         cancel.Click += (_, _) => confirmation.Close(false);
         replace.Click += (_, _) => confirmation.Close(true);
         confirmation.Content = new StackPanel
@@ -496,7 +496,7 @@ public sealed partial class MainWindow
             Children =
             {
                 new TextBlock { Text = conflict.DestinationPath, TextWrapping = TextWrapping.Wrap },
-                new TextBlock { Text = "Hedefteki dosya veya klasör tüm içeriğiyle değiştirilecek. Önceki içerik geri getirilemeyecek.",
+                new TextBlock { Text = Strings.ReplaceDetails,
                     TextWrapping = TextWrapping.Wrap },
                 new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
                     Spacing = 8, Children = { cancel, replace } }

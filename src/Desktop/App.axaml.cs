@@ -67,7 +67,7 @@ public sealed partial class App : Application
                 try { await Indexing.IndexManager.EnsureAsync(browser.Settings.Index); }
                 catch (Exception e) when (Indexing.IndexManager.IsFailure(e))
                 {
-                    main.ShowUpdateNotice("İndeksleme servisi başlatılamadı. Ayarları kontrol edin.", false);
+                    main.ShowUpdateNotice(Strings.IndexStartupFailed, false);
                 }
                 if (UpdateProcess.StartupResult is { } result)
                 {
@@ -108,7 +108,7 @@ public sealed partial class App : Application
                 }
                 else
                 {
-                    main.ShowUpdateNotice($"Yeni sürüm mevcut ({available.Tag}).", available: true);
+                    main.ShowUpdateNotice(TextFormat.Format(Strings.UpdateAvailable, available.Tag), available: true);
                 }
             });
             await window.ShowDialog(owner);
@@ -138,7 +138,7 @@ public sealed partial class App : Application
             {
                 return;
             }
-            main.ShowUpdateNotice($"Yeni sürüm mevcut ({release.Tag}).", available: true);
+            main.ShowUpdateNotice(TextFormat.Format(Strings.UpdateAvailable, release.Tag), available: true);
             if (main.IsActive && browser.CanApplySettings && desktop.Windows.Count == 1)
             {
                 await ShowUpdatesAsync(main, release);

@@ -98,9 +98,9 @@ public sealed partial class MainWindow
             return item;
         }
         menu.Items.Add(new Separator());
-        Add("Kes", Key.X, selected);
-        Add("Kopyala", Key.C, selected);
-        var paste = Add("Yapıştır", Key.V, false);
+        Add(Strings.Cut, Key.X, selected);
+        Add(Strings.Copy, Key.C, selected);
+        var paste = Add(Strings.Paste, Key.V, false);
         _ = EnablePasteAsync(paste);
         menu.Items.Add(new Separator());
         Add(Browser.UndoLabel, Key.Z, Browser.CanUndo);
@@ -138,7 +138,7 @@ public sealed partial class MainWindow
         clipboardBusy = true;
         try
         {
-            var clipboard = Clipboard ?? throw new InvalidOperationException("Panoya erişilemiyor.");
+            var clipboard = Clipboard ?? throw new InvalidOperationException(Strings.ClipboardUnavailable);
             if (key is Key.X or Key.C)
             {
                 var entries = EntryList.SelectedItems?.OfType<DirectoryEntry>().ToArray() ?? [];
@@ -149,7 +149,7 @@ public sealed partial class MainWindow
                     IStorageItem? item = entry.IsDirectory
                         ? await StorageProvider.TryGetFolderFromPathAsync(entry.FullPath)
                         : await StorageProvider.TryGetFileFromPathAsync(entry.FullPath);
-                    if (item is null) throw new IOException($"Öğe bulunamadı: {entry.Name}");
+                    if (item is null) throw new IOException(TextFormat.Format(Strings.MissingItem, entry.Name));
                     data.Add(DataTransferItem.CreateFile(item));
                 }
                 await clipboard.SetDataAsync(data);
@@ -158,12 +158,14 @@ public sealed partial class MainWindow
                 {
                     if (await clipboard.TryGetInProcessDataAsync() != data)
                     {
-                        Browser.Report(tab, "Bu sistemde kesme desteklenmiyor. Öğeler kopyalandı.");
+                        Browser.Report(tab, Strings.CutUnsupported);
                         return;
                     }
                     SetCut(new(data, entries.Select(e => e.FullPath).ToHashSet(StringComparer.Ordinal)));
                 }
-                Browser.Report(tab, $"{entries.Length} öğe {(cut is null ? "kopyalanmak" : "taşınmak")} üzere panoya alındı.");
+                Browser.Report(tab, cut is null
+                    ? TextFormat.Count(Strings.ClipboardCopyOne, Strings.ClipboardCopy, entries.Length)
+                    : TextFormat.Count(Strings.ClipboardCutOne, Strings.ClipboardCut, entries.Length));
                 return;
             }
             await CheckCutAsync(clipboard);
@@ -173,7 +175,7 @@ public sealed partial class MainWindow
                 {
                     SetCut(null);
                     await clipboard.ClearAsync();
-                    Browser.Report(tab, "Kesme iptal edildi.");
+                    Browser.Report(tab, Strings.CutCancelled);
                 }
                 return;
             }
@@ -190,7 +192,7 @@ public sealed partial class MainWindow
                 var paths = files?.Select(file => file.TryGetLocalPath()).ToArray();
                 if (paths is not { Length: > 0 } || paths.Any(p => p is null || !Path.IsPathFullyQualified(p)))
                 {
-                    Browser.Report(tab, "Panoda yapıştırılabilecek yerel dosya veya klasör yok.");
+                    Browser.Report(tab, Strings.ClipboardEmpty);
                     return;
                 }
                 sources = paths.OfType<string>().Select(p => Path.TrimEndingDirectorySeparator(Path.GetFullPath(p)))
@@ -209,7 +211,7 @@ public sealed partial class MainWindow
         }
         catch (Exception ex) when (IsClipboardError(ex))
         {
-            Browser.Report(tab, $"Pano işlemi tamamlanamadı. {ex.Message}");
+            Browser.Report(tab, TextFormat.Format(Strings.ClipboardFailed, ex.Message));
         }
         finally
         {

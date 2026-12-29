@@ -53,7 +53,7 @@ public sealed class TransferReceipt
             if (item.Type == FileAttributes.Directory)
             {
                 if (mounts.Any(mount => TransferPaths.Same(mount, path)))
-                    throw new IOException($"Klasör bağlı bir disk içeriyor: {path}");
+                    throw new IOException(TextFormat.Format(Strings.MountedDrive, path));
                 foreach (var name in Directory.EnumerateFileSystemEntries(path).Order(StringComparer.Ordinal))
                     Visit(name, Path.Combine(relative, Path.GetFileName(name)));
             }
@@ -67,7 +67,7 @@ public sealed class TransferReceipt
         if (type.HasFlag(FileAttributes.ReparsePoint))
         {
             FileSystemInfo info = type.HasFlag(FileAttributes.Directory) ? new DirectoryInfo(path) : new FileInfo(path);
-            return new(relative, type, info.LinkTarget ?? throw new IOException($"Bilinmeyen bağlantı: {path}"), null, default);
+            return new(relative, type, info.LinkTarget ?? throw new IOException(TextFormat.Format(Strings.UnknownLink, path)), null, default);
         }
         if (type == FileAttributes.Directory) return new(relative, type, null, null, default);
         var written = File.GetLastWriteTimeUtc(path);
@@ -92,12 +92,12 @@ public sealed class TransferReceipt
     {
         var parent = Path.GetDirectoryName(path)!;
         if (!Directory.Exists(parent) || !TransferPaths.Same(TransferPaths.ResolveDirectory(parent), expected))
-            throw new IOException($"Klasör değişti veya bulunamadı: {parent}");
+            throw new IOException(TextFormat.Format(Strings.FolderChanged, parent));
     }
 
     internal void CheckContents(string path)
     {
-        if (!items.SequenceEqual(ReadTree(path))) throw new IOException($"Öğe değişti: {path}");
+        if (!items.SequenceEqual(ReadTree(path))) throw new IOException(TextFormat.Format(Strings.ItemChanged, path));
     }
 
     public void RemoveCopy()
@@ -114,7 +114,7 @@ public sealed class TransferReceipt
                 // A parent may have been replaced by a link since the preflight.
                 CheckParent(path, Path.GetDirectoryName(path)!);
             }
-            if (ReadItem(path, item.RelativePath) != item) throw new IOException($"Öğe değişti: {path}");
+            if (ReadItem(path, item.RelativePath) != item) throw new IOException(TextFormat.Format(Strings.ItemChanged, path));
             if (item.Type.HasFlag(FileAttributes.Directory)) Directory.Delete(path, recursive: false);
             else File.Delete(path);
         }

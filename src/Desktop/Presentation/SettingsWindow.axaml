@@ -1,69 +1,78 @@
 <Window xmlns="https://github.com/avaloniaui"
+        xmlns:lang="using:DotFileExplorer"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DotFileExplorer.Presentation.SettingsWindow"
-        Title="Ayarlar" Width="460" Height="570" MinWidth="390" MinHeight="360"
+        Title="{x:Static lang:Strings.Settings}" Width="460" Height="570" MinWidth="390" MinHeight="360"
         WindowStartupLocation="CenterOwner" RequestedThemeVariant="Dark" Background="#2C2D31">
   <DockPanel Margin="24,18">
     <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,14,0,0">
-      <Button Content="Varsayılana dön" Click="OnReset" Background="Transparent"/>
-      <Button Grid.Column="1" Content="İptal" Click="OnCancel" IsCancel="True"/>
-      <Button Grid.Column="2" Content="Kaydet" Classes="accent" IsDefault="True" Click="OnSave"/>
+      <Button Content="{x:Static lang:Strings.Reset}" Click="OnReset" Background="Transparent"/>
+      <Button Grid.Column="1" Content="{x:Static lang:Strings.Cancel}" Click="OnCancel" IsCancel="True"/>
+      <Button Grid.Column="2" Content="{x:Static lang:Strings.Save}" Classes="accent" IsDefault="True" Click="OnSave"/>
     </Grid>
     <ScrollViewer>
       <StackPanel Spacing="10">
-        <TextBlock Text="Açılış konumu" FontSize="17" FontWeight="SemiBold"/>
+        <TextBlock Text="{x:Static lang:Strings.LanguageLabel}" FontSize="17" FontWeight="SemiBold"/>
+        <ComboBox x:Name="LanguageChoice" HorizontalAlignment="Stretch">
+          <ComboBoxItem Content="{x:Static lang:Strings.SystemLanguage}"/>
+          <ComboBoxItem Content="Türkçe"/>
+          <ComboBoxItem Content="English"/>
+        </ComboBox>
+        <TextBlock Text="{x:Static lang:Strings.RestartHint}" TextWrapping="Wrap" Classes="caption"/>
+        <Separator Margin="0,6"/>
+        <TextBlock Text="{x:Static lang:Strings.Startup}" FontSize="17" FontWeight="SemiBold"/>
         <ComboBox x:Name="Startup" HorizontalAlignment="Stretch" SelectionChanged="OnStartupChanged">
-          <ComboBoxItem>Başlangıç</ComboBoxItem>
-          <ComboBoxItem>Masaüstü</ComboBoxItem>
-          <ComboBoxItem>Belgeler</ComboBoxItem>
-          <ComboBoxItem>Kullanıcı klasörü</ComboBoxItem>
-          <ComboBoxItem>Son açılan klasör</ComboBoxItem>
-          <ComboBoxItem>Özel klasör</ComboBoxItem>
+          <ComboBoxItem Content="{x:Static lang:Strings.Home}"/>
+          <ComboBoxItem Content="{x:Static lang:Strings.Desktop}"/>
+          <ComboBoxItem Content="{x:Static lang:Strings.Documents}"/>
+          <ComboBoxItem Content="{x:Static lang:Strings.UserFolder}"/>
+          <ComboBoxItem Content="{x:Static lang:Strings.LastFolder}"/>
+          <ComboBoxItem Content="{x:Static lang:Strings.CustomFolder}"/>
         </ComboBox>
         <Grid x:Name="CustomRow" ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="False">
           <TextBlock x:Name="FolderPath" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-          <Button Grid.Column="1" Content="Klasör seç…" Click="OnPick"/>
+          <Button Grid.Column="1" Content="{x:Static lang:Strings.ChooseFolder}" Click="OnPick"/>
         </Grid>
         <Separator Margin="0,6"/>
-        <TextBlock Text="Klasör görünümü" FontSize="17" FontWeight="SemiBold"/>
-        <CheckBox x:Name="HiddenItems" Content="Gizli dosya ve klasörleri göster"/>
-        <CheckBox x:Name="Extensions" Content="Dosya uzantılarını göster"/>
-        <CheckBox x:Name="FoldersFirst" Content="Klasörleri önce göster"/>
+        <TextBlock Text="{x:Static lang:Strings.FolderView}" FontSize="17" FontWeight="SemiBold"/>
+        <CheckBox x:Name="HiddenItems" Content="{x:Static lang:Strings.ShowHidden}"/>
+        <CheckBox x:Name="Extensions" Content="{x:Static lang:Strings.ShowExtensions}"/>
+        <CheckBox x:Name="FoldersFirst" Content="{x:Static lang:Strings.FoldersFirst}"/>
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="Ada göre sıralama" VerticalAlignment="Center"/>
+          <TextBlock Text="{x:Static lang:Strings.SortName}" VerticalAlignment="Center"/>
           <ComboBox Grid.Column="1" x:Name="Sorting" Width="104">
             <ComboBoxItem>A → Z</ComboBoxItem>
             <ComboBoxItem>Z → A</ComboBoxItem>
           </ComboBox>
         </Grid>
         <Separator Margin="0,6"/>
-        <TextBlock Text="Dosya aktarımı" FontSize="17" FontWeight="SemiBold"/>
-        <CheckBox x:Name="VerifyTransferHash" Content="SHA-256 ile aktarımı doğrula"/>
-        <TextBlock Text="Uygulamanın yaptığı kopyalama ve taşımalarda dosya içeriğini doğrular. İşlem süresi ve taşıma için gereken disk alanı artabilir." TextWrapping="Wrap" Classes="caption"/>
+        <TextBlock Text="{x:Static lang:Strings.Transfer}" FontSize="17" FontWeight="SemiBold"/>
+        <CheckBox x:Name="VerifyTransferHash" Content="{x:Static lang:Strings.VerifyHash}"/>
+        <TextBlock Text="{x:Static lang:Strings.HashHint}" TextWrapping="Wrap" Classes="caption"/>
         <Separator Margin="0,6"/>
-        <TextBlock Text="İndeksleme" FontSize="17" FontWeight="SemiBold"/>
-        <CheckBox x:Name="EnableIndex" Content="Dosya ve klasör adlarını indeksle"/>
-        <CheckBox x:Name="LoginIndex" Content="Oturum açıldığında başlat" IsEnabled="{Binding #EnableIndex.IsChecked}"/>
-        <TextBlock Text="Seçilen klasörlerin alt dizinleri de aranır. Uygulama kapandığında indeksleme oturum boyunca devam eder."
+        <TextBlock Text="{x:Static lang:Strings.Indexing}" FontSize="17" FontWeight="SemiBold"/>
+        <CheckBox x:Name="EnableIndex" Content="{x:Static lang:Strings.IndexNames}"/>
+        <CheckBox x:Name="LoginIndex" Content="{x:Static lang:Strings.Login}" IsEnabled="{Binding #EnableIndex.IsChecked}"/>
+        <TextBlock Text="{x:Static lang:Strings.IndexHint}"
                    TextWrapping="Wrap" Classes="caption"/>
-        <ListBox x:Name="IndexRoots" MinHeight="54" MaxHeight="130" AutomationProperties.Name="İndekslenen klasörler"/>
+        <ListBox x:Name="IndexRoots" MinHeight="54" MaxHeight="130" AutomationProperties.Name="{x:Static lang:Strings.IndexedFolders}"/>
         <WrapPanel>
-          <Button Content="Klasör ekle…" Click="OnAddRoot" Margin="0,0,8,0"/>
-          <Button Content="Kaldır" Click="OnRemoveRoot"/>
+          <Button Content="{x:Static lang:Strings.AddFolder}" Click="OnAddRoot" Margin="0,0,8,0"/>
+          <Button Content="{x:Static lang:Strings.Remove}" Click="OnRemoveRoot"/>
         </WrapPanel>
         <TextBlock x:Name="IndexState" TextWrapping="Wrap"/>
         <WrapPanel>
-          <Button x:Name="PauseIndex" Content="Duraklat" Click="OnPause" Margin="0,0,8,0" IsEnabled="False"/>
-          <Button x:Name="RebuildIndex" Content="Yeniden indeksle" Click="OnRebuild" IsEnabled="False"/>
+          <Button x:Name="PauseIndex" Content="{x:Static lang:Strings.Pause}" Click="OnPause" Margin="0,0,8,0" IsEnabled="False"/>
+          <Button x:Name="RebuildIndex" Content="{x:Static lang:Strings.Rebuild}" Click="OnRebuild" IsEnabled="False"/>
         </WrapPanel>
         <Separator Margin="0,6"/>
-        <TextBlock Text="Güncellemeler" FontSize="17" FontWeight="SemiBold"/>
-        <CheckBox x:Name="CheckForUpdatesOnStartup" Content="Açılışta güncellemeleri kontrol et"/>
-        <CheckBox x:Name="IncludePrereleaseUpdates" Content="Ön sürümleri dahil et"/>
+        <TextBlock Text="{x:Static lang:Strings.Updates}" FontSize="17" FontWeight="SemiBold"/>
+        <CheckBox x:Name="CheckForUpdatesOnStartup" Content="{x:Static lang:Strings.CheckStartup}"/>
+        <CheckBox x:Name="IncludePrereleaseUpdates" Content="{x:Static lang:Strings.Prereleases}"/>
         <TextBlock x:Name="ErrorText" Foreground="#FFA59E" TextWrapping="Wrap"/>
         <WrapPanel>
-          <Button Content="Hakkında" Click="OnAboutClick" Margin="0,0,8,4"/>
-          <Button Content="Üçüncü Taraf Yazılımlar" Click="OnPackagesClick"/>
+          <Button Content="{x:Static lang:Strings.About}" Click="OnAboutClick" Margin="0,0,8,4"/>
+          <Button Content="{x:Static lang:Strings.ThirdParty}" Click="OnPackagesClick"/>
         </WrapPanel>
       </StackPanel>
     </ScrollViewer>

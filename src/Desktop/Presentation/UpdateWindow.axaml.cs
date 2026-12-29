@@ -18,7 +18,7 @@ public sealed partial class UpdateWindow : Window, IDisposable
     public UpdateWindow()
     {
         InitializeComponent();
-        CurrentVersionText.Text = $"Kurulu sürüm {UpdateService.CurrentVersion}";
+        CurrentVersionText.Text = TextFormat.Format(Strings.InstalledVersion, UpdateService.CurrentVersion);
         Closed += (_, _) =>
         {
             closed = true;
@@ -40,10 +40,10 @@ public sealed partial class UpdateWindow : Window, IDisposable
     {
         if (UpdateService.PlatformAssetName is not { } asset)
         {
-            StatusText.Text = "Bu işletim sistemi veya mimari için güncelleme paketi bulunmuyor.";
+            StatusText.Text = Strings.UnsupportedPlatform;
             return;
         }
-        StatusText.Text = "Güncellemeler kontrol ediliyor…";
+        StatusText.Text = Strings.Checking;
         Progress.IsVisible = true;
         Progress.IsIndeterminate = true;
         try
@@ -61,12 +61,12 @@ public sealed partial class UpdateWindow : Window, IDisposable
             if (release is null)
             {
                 StatusText.Text = result.Pending
-                    ? "Yeni sürüm yayımlandı. Güncelleme paketleri henüz hazır değil."
-                    : "Uygulamanız güncel.";
+                    ? Strings.PackagesPending
+                    : Strings.UpToDate;
                 return;
             }
-            StatusText.Text = $"Yeni sürüm {release.Tag}";
-            NotesText.Text = string.IsNullOrWhiteSpace(release.Notes) ? "Sürüm notu bulunmuyor." : release.Notes;
+            StatusText.Text = TextFormat.Format(Strings.NewVersion, release.Tag);
+            NotesText.Text = string.IsNullOrWhiteSpace(release.Notes) ? Strings.NoNotes : release.Notes;
             NotesScroll.IsVisible = true;
             UpdateButton.IsVisible = true;
         }
@@ -74,7 +74,7 @@ public sealed partial class UpdateWindow : Window, IDisposable
         {
             if (!closed)
             {
-                StatusText.Text = $"Güncelleme kontrolü başarısız. Bağlantınızı kontrol edip tekrar deneyin. {ex.Message}";
+                StatusText.Text = TextFormat.Format(Strings.CheckFailed, ex.Message);
             }
         }
         finally
@@ -92,19 +92,19 @@ public sealed partial class UpdateWindow : Window, IDisposable
         if (!UpdateProcess.CanApplyUpdates ||
             UpdateInstallation.Locate(Environment.ProcessPath) is not { } installation)
         {
-            StatusText.Text = "Bu kurulum otomatik olarak değiştirilemiyor. GitHub Releases üzerinden paketi kurun.";
+            StatusText.Text = Strings.ManualInstall;
             return;
         }
         if (!browser.CanApplySettings)
         {
-            StatusText.Text = "Klasör işlemleri devam ediyor. İşlemler tamamlandığında güncellemeyi başlatın.";
+            StatusText.Text = Strings.WaitForOperations;
             return;
         }
         UpdateButton.IsEnabled = false;
         Progress.IsVisible = true;
         Progress.IsIndeterminate = false;
         Progress.Value = 0;
-        StatusText.Text = "Güncelleme indiriliyor…";
+        StatusText.Text = Strings.Downloading;
         string? work = null;
         var started = false;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation.Token);
@@ -124,7 +124,7 @@ public sealed partial class UpdateWindow : Window, IDisposable
                 }
             });
             var package = await service.DownloadAsync(release, work, progress, timeout.Token);
-            StatusText.Text = "Güncelleme doğrulandı, kurulum hazırlanıyor…";
+            StatusText.Text = Strings.UpdateVerified;
             Progress.IsIndeterminate = true;
             await UpdateProcess.PrepareAndStartAsync(installation, package, work,
                 () => !closed && browser.CanApplySettings, timeout.Token);
@@ -136,8 +136,8 @@ public sealed partial class UpdateWindow : Window, IDisposable
             if (!closed)
             {
                 StatusText.Text = ex is OperationCanceledException
-                    ? "Güncelleme zaman aşımına uğradı. Tekrar deneyin."
-                    : $"Güncelleme başarısız. {ex.Message}";
+                    ? Strings.UpdateTimeout
+                    : TextFormat.Format(Strings.UpdateFailed, ex.Message);
             }
         }
         finally

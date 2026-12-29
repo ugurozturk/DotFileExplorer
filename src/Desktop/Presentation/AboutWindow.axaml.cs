@@ -10,7 +10,7 @@ public sealed partial class AboutWindow : Window
     public AboutWindow()
     {
         InitializeComponent();
-        VersionText.Text = $"Sürüm {UpdateService.CurrentVersion}";
+        VersionText.Text = TextFormat.Format(Strings.VersionLabel, UpdateService.CurrentVersion);
     }
 
     private async void OnCheckUpdates(object? sender, RoutedEventArgs args)

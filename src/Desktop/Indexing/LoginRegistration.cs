@@ -40,13 +40,13 @@ internal static class LoginRegistration
                 {
                     await File.WriteAllTextAsync(file, WindowsTask(sid, executable), System.Text.Encoding.Unicode);
                     if (!await RunAsync(tool, "/Create", "/TN", task, "/XML", file, "/F"))
-                        throw new IOException("Oturum görevi oluşturulamadı.");
+                        throw new IOException(Strings.LoginCreateFailed);
                 }
                 finally { File.Delete(file); }
             }
             else if (await RunAsync(tool, "/Query", "/TN", task) &&
                 !await RunAsync(tool, "/Delete", "/TN", task, "/F"))
-                throw new IOException("Oturum görevi kaldırılamadı.");
+                throw new IOException(Strings.LoginRemoveFailed);
             return;
         }
         var config = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData,

@@ -32,7 +32,7 @@ internal sealed class RenameRow(DirectoryEntry entry, Action changed) : INotifyP
     public void Update(RenameItem? item)
     {
         Target = item?.Target ?? entry.Name;
-        Status = item?.Error ?? (item == null ? "Atlandı" : item.Changed ? "Hazır" : "Değişmedi");
+        Status = item?.Error ?? (item == null ? Strings.Skipped : item.Changed ? Strings.Ready : Strings.Unchanged);
         Color = item?.Error != null ? Brushes.LightSalmon : item?.Changed == true ? Brushes.LightGreen : Brushes.Silver;
         PropertyChanged?.Invoke(this, new(string.Empty));
     }
@@ -84,7 +84,7 @@ public sealed partial class RenameWindow : Window
         Rules.IsVisible = PreviewPanel.IsVisible = !single;
         if (single)
         {
-            Title = "Yeniden adlandır";
+            Title = Strings.Rename;
             MinWidth = Width = 480;
             MinHeight = 160;
             SizeToContent = SizeToContent.Height;
@@ -170,7 +170,7 @@ public sealed partial class RenameWindow : Window
         pending = source;
         Apply.IsEnabled = false;
         Message.Text = "";
-        Summary.Text = "Önizleme hazırlanıyor…";
+        Summary.Text = Strings.PreparingPreview;
         try
         {
             var rule = ReadRule();
@@ -181,7 +181,7 @@ public sealed partial class RenameWindow : Window
             Message.Text = error;
             Apply.IsEnabled = model.Request != null;
             Summary.Text = single || error != null ? "" :
-                $"{model.Rows.Length} öğeden {model.Request?.Items.Count ?? 0} tanesi değiştirilecek.";
+                TextFormat.Count(Strings.PreviewCountOne, Strings.PreviewCount, model.Rows.Length, model.Request?.Items.Count ?? 0);
         }
         catch (OperationCanceledException) when (source.IsCancellationRequested) { }
         catch (Exception ex) when (ex is ArgumentException or RegexMatchTimeoutException or IOException or UnauthorizedAccessException)
@@ -191,8 +191,8 @@ public sealed partial class RenameWindow : Window
                 Summary.Text = "";
                 Message.Text = ex switch
                 {
-                    RegexMatchTimeoutException => "Düzenli ifade zaman aşımına uğradı.",
-                    RegexParseException => "Geçersiz düzenli ifade. " + ex.Message,
+                    RegexMatchTimeoutException => Strings.RegexTimeout,
+                    RegexParseException => Strings.InvalidRegex + ex.Message,
                     _ => ex.Message
                 };
             }
@@ -214,7 +214,7 @@ public sealed partial class RenameWindow : Window
         }
         applying = true;
         Editor.IsEnabled = PreviewPanel.IsEnabled = Apply.IsEnabled = Cancel.IsEnabled = false;
-        Summary.Text = "Yeniden adlandırılıyor…";
+        Summary.Text = Strings.Renaming;
         try
         {
             var result = await Browser.RenameAsync(request);
@@ -241,7 +241,7 @@ public sealed partial class RenameWindow : Window
         }
         else
         {
-            Cancel.Content = "Kapat";
+            Cancel.Content = Strings.Close;
         }
     }
 }

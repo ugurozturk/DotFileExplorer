@@ -32,8 +32,8 @@ internal static class MacBundle
         const uint readOnly = 1; // MNT_RDONLY
         if (TryGetMount(bundle, out var info) && (info.Flags & readOnly) != 0)
         {
-            throw new InvalidOperationException("Uygulama salt okunur bir konumda çalışıyor. DotFileExplorer’ı kapatın, " +
-                "Finder’da Uygulamalar klasörüne kopyalayın ve oradan açın.");
+            throw new InvalidOperationException(Strings.ReadOnly +
+                Strings.Finder);
         }
     }
 }

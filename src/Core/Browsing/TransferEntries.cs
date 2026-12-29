@@ -95,14 +95,14 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
     {
         if (!Path.IsPathFullyQualified(request.SourcePath) || !Path.IsPathFullyQualified(request.DestinationDirectory))
         {
-            throw new ArgumentException("Geçersiz aktarım yolu.");
+            throw new ArgumentException(Strings.InvalidTransferPath);
         }
         var source = Path.TrimEndingDirectorySeparator(Path.GetFullPath(request.SourcePath));
         var directory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(request.DestinationDirectory));
-        var parent = Path.GetDirectoryName(source) ?? throw new IOException("Disk kökü aktarılamaz.");
+        var parent = Path.GetDirectoryName(source) ?? throw new IOException(Strings.RootTransfer);
         if (!Directory.Exists(directory))
         {
-            throw new DirectoryNotFoundException("Hedef klasör bulunamadı.");
+            throw new DirectoryNotFoundException(Strings.DestinationMissing);
         }
         var attributes = File.GetAttributes(source);
         var isDirectory = attributes.HasFlag(FileAttributes.Directory);
@@ -119,11 +119,11 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
         var mounts = DriveInfo.GetDrives().Select(drive => drive.RootDirectory.FullName).ToArray();
         if (isDirectory && !isLink && mounts.Any(mount => TransferPaths.Same(mount, resolvedSource)))
         {
-            throw new IOException("Disk kökü aktarılamaz.");
+            throw new IOException(Strings.RootTransfer);
         }
         if (isDirectory && !isLink && TransferPaths.Contains(resolvedSource, resolvedDirectory))
         {
-            throw new IOException("Klasör kendi içine veya alt klasörüne aktarılamaz.");
+            throw new IOException(Strings.RecursiveTransfer);
         }
         var sameEntry = TransferPaths.Same(resolvedSource, resolvedDestination);
         if (sameEntry && request.Operation == EntryTransferOperation.Move)
@@ -143,7 +143,7 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
                     existing = null;
                     break;
                 case EntryConflictResolution.Replace when !canReplace:
-                    throw new IOException("Öğe kendisiyle veya üst klasörüyle değiştirilemez.");
+                    throw new IOException(Strings.ReplaceParent);
             }
         }
 
@@ -226,7 +226,7 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
                     }
                     catch (Exception restoreError) when (restoreError is IOException or UnauthorizedAccessException)
                     {
-                        throw new IOException($"Hedef geri yüklenemedi. Önceki öğe şurada: {backup}", restoreError);
+                        throw new IOException(TextFormat.Format(Strings.RestoreFailed, backup), restoreError);
                     }
                 }
                 throw;
@@ -239,8 +239,8 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
-                    var backupMessage = preserveBackup ? $" Önceki hedef şurada korundu: {backup}" : "";
-                    throw new IOException($"Öğe kopyalandı ancak kaynak tamamen kaldırılamadı. {ex.Message}{backupMessage}", ex);
+                    var backupMessage = preserveBackup ? TextFormat.Format(Strings.BackupLocation, backup) : "";
+                    throw new IOException(TextFormat.Format(Strings.SourceCleanupFailed, ex.Message, backupMessage), ex);
                 }
             }
             // The replacement is complete. Delete the old entry only now.
@@ -293,7 +293,7 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
         if (attributes.HasFlag(FileAttributes.ReparsePoint))
         {
             FileSystemInfo info = directory ? new DirectoryInfo(source) : new FileInfo(source);
-            var target = info.LinkTarget ?? throw new IOException("Bağlantı türü desteklenmiyor.");
+            var target = info.LinkTarget ?? throw new IOException(Strings.UnsupportedLink);
             if (directory)
             {
                 Directory.CreateSymbolicLink(destination, target);
@@ -311,7 +311,7 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
         {
             if (mounts.Any(mount => TransferPaths.Same(mount, source)))
             {
-                throw new IOException($"Klasör bağlı bir disk içeriyor: {source}");
+                throw new IOException(TextFormat.Format(Strings.MountedDrive, source));
             }
             Directory.CreateDirectory(destination);
             foreach (var item in new DirectoryInfo(source).EnumerateFileSystemInfos())
@@ -350,7 +350,7 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or CryptographicException)
         {
-            throw new TransferVerificationException($"SHA-256 doğrulaması başarısız. Kaynak korundu. {ex.Message}", ex);
+            throw new TransferVerificationException(TextFormat.Format(Strings.VerificationFailed, ex.Message), ex);
         }
     }
 
@@ -360,7 +360,7 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
         var type = File.GetAttributes(source) & entryType;
         if (type != (File.GetAttributes(destination) & entryType))
         {
-            throw new IOException($"Öğe türleri eşleşmiyor: {source}");
+            throw new IOException(TextFormat.Format(Strings.TypeMismatch, source));
         }
         if (type.HasFlag(FileAttributes.ReparsePoint))
         {
@@ -368,7 +368,7 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
             FileSystemInfo destinationLink = type.HasFlag(FileAttributes.Directory) ? new DirectoryInfo(destination) : new FileInfo(destination);
             if (sourceLink.LinkTarget is null || sourceLink.LinkTarget != destinationLink.LinkTarget)
             {
-                throw new IOException($"Sembolik bağlantı eşleşmiyor: {source}");
+                throw new IOException(TextFormat.Format(Strings.LinkMismatch, source));
             }
         }
         else if (type.HasFlag(FileAttributes.Directory))
@@ -376,7 +376,7 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
             var entries = new DirectoryInfo(source).GetFileSystemInfos();
             if (entries.Length != Directory.EnumerateFileSystemEntries(destination).Count())
             {
-                throw new IOException($"Klasör içerikleri eşleşmiyor: {source}");
+                throw new IOException(TextFormat.Format(Strings.FolderMismatch, source));
             }
             foreach (var entry in entries)
             {
@@ -391,7 +391,7 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
             var destinationHash = SHA256.HashData(destinationStream);
             if (!sourceHash.AsSpan().SequenceEqual(destinationHash))
             {
-                throw new IOException($"Dosya hash değerleri eşleşmiyor: {source}");
+                throw new IOException(TextFormat.Format(Strings.HashMismatch, source));
             }
         }
     }
@@ -430,7 +430,7 @@ public sealed class TransferEntryHandler : IRequestHandler<TransferEntryRequest,
     {
         if (CaptureEntry(entry.Path, File.GetAttributes(entry.Path)) != entry)
         {
-            throw new IOException($"Kaynak aktarım sırasında değişti: {entry.Path}");
+            throw new IOException(TextFormat.Format(Strings.TransferSourceChanged, entry.Path));
         }
     }
 }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using DotFileExplorer.Core.Browsing;
 using Xunit;
 
@@ -5,6 +6,11 @@ namespace DotFileExplorer.Tests;
 
 public sealed class DriveCatalogTests
 {
+    public DriveCatalogTests()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr");
+    }
+
     [Fact]
     public void SystemRootComesFirstAndPathsAreUnique()
     {

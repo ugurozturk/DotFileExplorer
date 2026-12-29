@@ -39,7 +39,7 @@ internal static partial class MacMounts
             ? GetMountsIntel(out mounts, noWait) : GetMounts(out mounts, noWait);
         if (count <= 0)
         {
-            throw new IOException("Bağlı birimler okunamadı.");
+            throw new IOException(Strings.MountReadFailed);
         }
 
         try

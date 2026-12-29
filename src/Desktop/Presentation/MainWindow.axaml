@@ -1,4 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
+        xmlns:lang="using:DotFileExplorer"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="using:DotFileExplorer.Presentation"
         xmlns:browsing="clr-namespace:DotFileExplorer.Core.Browsing;assembly=DotFileExplorer.Core"
@@ -8,10 +9,10 @@
         ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="42">
   <NativeMenu.Menu>
     <NativeMenu>
-      <NativeMenuItem Header="Sekmeler">
+      <NativeMenuItem Header="{x:Static lang:Strings.Tabs}">
         <NativeMenu>
-          <NativeMenuItem Header="Sonraki sekme" Gesture="Ctrl+Tab" Click="OnNextTab"/>
-          <NativeMenuItem Header="Önceki sekme" Gesture="Ctrl+Shift+Tab" Click="OnPreviousTab"/>
+          <NativeMenuItem Header="{x:Static lang:Strings.NextTab}" Gesture="Ctrl+Tab" Click="OnNextTab"/>
+          <NativeMenuItem Header="{x:Static lang:Strings.PreviousTab}" Gesture="Ctrl+Shift+Tab" Click="OnPreviousTab"/>
         </NativeMenu>
       </NativeMenuItem>
     </NativeMenu>
@@ -68,12 +69,12 @@
   <Grid RowDefinitions="42,44,*,Auto">
     <DockPanel Margin="80,6,82,0" HorizontalAlignment="Left" IsEnabled="{Binding CanChangeTabs}">
       <Button DockPanel.Dock="Right" Content="+" Click="OnNewTab" CornerRadius="14" Margin="4,0,0,0"
-              VerticalAlignment="Top" AutomationProperties.Name="Yeni sekme" ToolTip.Tip="Yeni sekme"/>
+              VerticalAlignment="Top" AutomationProperties.Name="{x:Static lang:Strings.NewTab}" ToolTip.Tip="{x:Static lang:Strings.NewTab}"/>
       <ListBox x:Name="TabList" Classes="tabs" ItemsSource="{Binding Tabs}"
                SelectedItem="{Binding ActiveTab, Mode=OneWay}" SelectionChanged="OnTabSelected"
                AutoScrollToSelectedItem="True" Background="Transparent" BorderThickness="0" Padding="0"
                ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled"
-               AutomationProperties.Name="Sekmeler">
+               AutomationProperties.Name="{x:Static lang:Strings.Tabs}">
         <ListBox.ItemsPanel>
           <ItemsPanelTemplate>
             <VirtualizingStackPanel Orientation="Horizontal"/>
@@ -86,7 +87,7 @@
               <TextBlock Grid.Column="1" Text="{Binding FolderName}" TextTrimming="CharacterEllipsis"/>
               <Button Grid.Column="2" Content="×" Click="OnCloseTab" Background="Transparent" BorderThickness="0"
                       Width="24" Height="24" Padding="0" HorizontalContentAlignment="Center"
-                      AutomationProperties.Name="Sekmeyi kapat" ToolTip.Tip="Sekmeyi kapat"/>
+                      AutomationProperties.Name="{x:Static lang:Strings.CloseTab}" ToolTip.Tip="{x:Static lang:Strings.CloseTab}"/>
             </Grid>
           </DataTemplate>
         </ListBox.ItemTemplate>
@@ -94,10 +95,10 @@
     </DockPanel>
     <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="10,4,10,6">
       <StackPanel Orientation="Horizontal" Spacing="3">
-        <Button Content="←" Click="OnGoBack" IsEnabled="{Binding CanGoBack}" AutomationProperties.Name="Geri"/>
-        <Button Content="→" Click="OnGoForward" IsEnabled="{Binding CanGoForward}" AutomationProperties.Name="İleri"/>
-        <Button Content="Ara" Click="OnSearch" ToolTip.Tip="Hızlı arama" IsEnabled="{Binding CanApplySettings}"/>
-        <Button x:Name="UpButton" Content="↑" Click="OnGoUp" IsEnabled="{Binding CanGoUp}" AutomationProperties.Name="Üst klasör"/>
+        <Button Content="←" Click="OnGoBack" IsEnabled="{Binding CanGoBack}" AutomationProperties.Name="{x:Static lang:Strings.Back}"/>
+        <Button Content="→" Click="OnGoForward" IsEnabled="{Binding CanGoForward}" AutomationProperties.Name="{x:Static lang:Strings.Forward}"/>
+        <Button Content="{x:Static lang:Strings.Search}" Click="OnSearch" ToolTip.Tip="{x:Static lang:Strings.QuickSearch}" IsEnabled="{Binding CanApplySettings}"/>
+        <Button x:Name="UpButton" Content="↑" Click="OnGoUp" IsEnabled="{Binding CanGoUp}" AutomationProperties.Name="{x:Static lang:Strings.Up}"/>
       </StackPanel>
       <Border Grid.Column="1" CornerRadius="16" Padding="12,3" Background="#2D2E32" BorderBrush="#505157" BorderThickness="1">
         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
@@ -118,7 +119,7 @@
               </Canvas>
             </Viewbox>
           </Button>
-          <TextBlock Grid.Column="3" Classes="caption" Text="⌕" AutomationProperties.Name="Arama"/>
+          <TextBlock Grid.Column="3" Classes="caption" Text="⌕" AutomationProperties.Name="{x:Static lang:Strings.SearchLabel}"/>
         </Grid>
       </Border>
     </Grid>
@@ -127,7 +128,7 @@
         <Button DockPanel.Dock="Bottom" Classes="nav" Margin="6" Click="OnSettingsClick" IsEnabled="{Binding CanApplySettings}">
           <StackPanel Orientation="Horizontal" Spacing="10">
             <PathIcon Width="16" Height="16" Foreground="#91BCFF" Data="M9,0 H13 L14,3 L16,4 L19,3 L21,7 L19,9 V13 L21,15 L19,19 L16,18 L14,19 L13,22 H9 L8,19 L6,18 L3,19 L1,15 L3,13 V9 L1,7 L3,3 L6,4 L8,3 Z M7,11 A4,4 0 1 0 15,11 A4,4 0 1 0 7,11 Z"/>
-            <TextBlock Text="Ayarlar"/>
+            <TextBlock Text="{x:Static lang:Strings.Settings}"/>
           </StackPanel>
         </Button>
       <ScrollViewer x:Name="SidebarScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -139,13 +140,13 @@
                   <Path Data="{StaticResource Home}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
                 </Canvas>
               </Viewbox>
-              <TextBlock Text="Başlangıç"/>
+              <TextBlock Text="{x:Static lang:Strings.Home}"/>
             </StackPanel>
           </Button>
           <Grid x:Name="PinDropZone" Background="Transparent">
             <StackPanel>
-              <TextBlock Classes="caption" Margin="9,14,0,4" Text="Sabitlenenler"/>
-              <ItemsControl x:Name="PinnedList" ItemsSource="{Binding PinnedFolders}" AutomationProperties.Name="Sabitlenen klasörler">
+              <TextBlock Classes="caption" Margin="9,14,0,4" Text="{x:Static lang:Strings.Pinned}"/>
+              <ItemsControl x:Name="PinnedList" ItemsSource="{Binding PinnedFolders}" AutomationProperties.Name="{x:Static lang:Strings.PinnedFolders}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="ui:PinnedFolder">
                     <Button Classes="nav" HorizontalContentAlignment="Stretch" Click="OnPinnedFolderClick"
@@ -159,14 +160,14 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <TextBlock Classes="caption" Text="Klasörleri buraya sürükleyin" TextWrapping="Wrap"
+              <TextBlock Classes="caption" Text="{x:Static lang:Strings.DragFolders}" TextWrapping="Wrap"
                          Margin="9,4,9,6" IsVisible="{Binding !HasPinnedFolders}"/>
             </StackPanel>
             <Canvas IsHitTestVisible="False">
               <Border x:Name="PinDropIndicator" Height="2" Background="#91BCFF" IsVisible="False"/>
             </Canvas>
           </Grid>
-          <TextBlock Classes="caption" Margin="9,14,0,4" Text="Bulut"/>
+          <TextBlock Classes="caption" Margin="9,14,0,4" Text="{x:Static lang:Strings.Cloud}"/>
           <Button Classes="nav" IsEnabled="False">
             <StackPanel Orientation="Horizontal" Spacing="10">
               <Viewbox Width="16" Height="16">
@@ -174,10 +175,10 @@
                   <Path Data="{StaticResource Cloud}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
                 </Canvas>
               </Viewbox>
-              <TextBlock Text="Bulut sürücüleri"/>
+              <TextBlock Text="{x:Static lang:Strings.CloudDrives}"/>
             </StackPanel>
           </Button>
-          <TextBlock Classes="caption" Margin="9,14,0,4" Text="Sürücüler"/>
+          <TextBlock Classes="caption" Margin="9,14,0,4" Text="{x:Static lang:Strings.Drives}"/>
           <ItemsControl ItemsSource="{Binding Drives}" IsEnabled="{Binding !IsBusy}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="browsing:DriveEntry">
@@ -196,7 +197,7 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <TextBlock Classes="caption" Margin="9,14,0,4" Text="Etiketler"/>
+          <TextBlock Classes="caption" Margin="9,14,0,4" Text="{x:Static lang:Strings.Tags}"/>
           <Button Classes="nav" IsEnabled="False">
             <StackPanel Orientation="Horizontal" Spacing="10">
               <Viewbox Width="16" Height="16">
@@ -204,7 +205,7 @@
                   <Path Data="{StaticResource Tag}" Stroke="#91BCFF" StrokeThickness="1.5" StrokeJoin="Round"/>
                 </Canvas>
               </Viewbox>
-              <TextBlock Text="Tüm etiketler"/>
+              <TextBlock Text="{x:Static lang:Strings.AllTags}"/>
             </StackPanel>
           </Button>
         </StackPanel>
@@ -215,7 +216,7 @@
           <ScrollViewer IsVisible="{Binding IsHome}">
             <StackPanel Margin="22,22" Spacing="22">
               <StackPanel>
-                <TextBlock Classes="section" Text="Hızlı erişim"/>
+                <TextBlock Classes="section" Text="{x:Static lang:Strings.QuickAccess}"/>
                 <ItemsControl ItemsSource="{Binding PinnedFolders}" IsEnabled="{Binding !IsBusy}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -235,10 +236,10 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock Classes="caption" Text="Henüz sabitlenen klasör yok." IsVisible="{Binding !HasPinnedFolders}"/>
+                <TextBlock Classes="caption" Text="{x:Static lang:Strings.NoPins}" IsVisible="{Binding !HasPinnedFolders}"/>
               </StackPanel>
               <StackPanel>
-                <TextBlock Classes="section" Text="Sürücüler"/>
+                <TextBlock Classes="section" Text="{x:Static lang:Strings.Drives}"/>
                 <ItemsControl ItemsSource="{Binding Drives}" IsEnabled="{Binding !IsBusy}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -264,35 +265,35 @@
                 </ItemsControl>
               </StackPanel>
               <StackPanel>
-                <TextBlock Classes="section" Text="Etiketler"/>
-                <TextBlock Classes="caption" Text="Henüz etiket yok."/>
+                <TextBlock Classes="section" Text="{x:Static lang:Strings.Tags}"/>
+                <TextBlock Classes="caption" Text="{x:Static lang:Strings.NoTags}"/>
               </StackPanel>
               <StackPanel>
-                <TextBlock Classes="section" Text="Son kullanılanlar"/>
-                <TextBlock Classes="caption" Text="Henüz öğe yok."/>
+                <TextBlock Classes="section" Text="{x:Static lang:Strings.Recent}"/>
+                <TextBlock Classes="caption" Text="{x:Static lang:Strings.NoItems}"/>
               </StackPanel>
             </StackPanel>
           </ScrollViewer>
           <Grid IsVisible="{Binding !IsHome}" RowDefinitions="Auto,Auto,*" Margin="12,0">
             <Grid ColumnDefinitions="*,Auto" Margin="12,12">
               <TextBlock Text="{Binding FolderName}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-              <TextBlock Grid.Column="1" Classes="caption" Text="Ayrıntılar" Margin="8,0,0,0"/>
+              <TextBlock Grid.Column="1" Classes="caption" Text="{x:Static lang:Strings.Details}" Margin="8,0,0,0"/>
             </Grid>
             <Border Grid.Row="1" BorderThickness="0,1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" Padding="12,6">
               <Grid ColumnDefinitions="*,80">
-                <TextBlock Classes="caption" Text="Ad"/>
-                <TextBlock Grid.Column="1" Classes="caption" Text="Tür"/>
+                <TextBlock Classes="caption" Text="{x:Static lang:Strings.Name}"/>
+                <TextBlock Grid.Column="1" Classes="caption" Text="{x:Static lang:Strings.Kind}"/>
               </Grid>
             </Border>
-            <ListBox x:Name="EntryList" SelectionMode="Multiple" ContextRequested="OnContextRequested" Grid.Row="2" ItemsSource="{Binding Entries}" IsEnabled="{Binding !IsBusy}" Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="Klasör içeriği" KeyDown="OnListKeyDown">
+            <ListBox x:Name="EntryList" SelectionMode="Multiple" ContextRequested="OnContextRequested" Grid.Row="2" ItemsSource="{Binding Entries}" IsEnabled="{Binding !IsBusy}" Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="{x:Static lang:Strings.FolderContents}" KeyDown="OnListKeyDown">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="browsing:DirectoryEntry">
                   <Grid ColumnDefinitions="18,*,80" ColumnSpacing="8" Background="Transparent" DoubleTapped="OnEntryDoubleTapped">
                     <PathIcon Width="16" Height="16" Data="{StaticResource Folder}" Foreground="#D89B38" IsVisible="{Binding IsDirectory}"/>
                     <PathIcon Width="14" Height="16" Data="{StaticResource File}" Foreground="#849AB4" IsVisible="{Binding !IsDirectory}"/>
                     <TextBlock Grid.Column="1" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Grid.Column="2" Classes="caption" Text="Klasör" IsVisible="{Binding IsDirectory}"/>
-                    <TextBlock Grid.Column="2" Classes="caption" Text="Dosya" IsVisible="{Binding !IsDirectory}"/>
+                    <TextBlock Grid.Column="2" Classes="caption" Text="{x:Static lang:Strings.Folder}" IsVisible="{Binding IsDirectory}"/>
+                    <TextBlock Grid.Column="2" Classes="caption" Text="{x:Static lang:Strings.FileLabel}" IsVisible="{Binding !IsDirectory}"/>
                   </Grid>
                 </DataTemplate>
               </ListBox.ItemTemplate>
@@ -305,7 +306,7 @@
       <Border x:Name="UpdateNotice" IsVisible="False" Background="#404146" Padding="12,6" Margin="8,3">
         <Grid ColumnDefinitions="*,Auto">
           <TextBlock x:Name="UpdateNoticeText" TextWrapping="Wrap"/>
-          <Button x:Name="UpdateNoticeButton" Grid.Column="1" Content="Güncellemeyi görüntüle" Click="OnShowUpdate"/>
+          <Button x:Name="UpdateNoticeButton" Grid.Column="1" Content="{x:Static lang:Strings.ViewUpdate}" Click="OnShowUpdate"/>
         </Grid>
       </Border>
       <TextBlock Classes="caption" Margin="12,3" Text="{Binding Status}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>

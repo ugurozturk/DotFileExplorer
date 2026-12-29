@@ -222,7 +222,7 @@ public sealed partial class MainWindow : Window
             EntryList.SelectedItem = entry;
         }
 
-        var refresh = new MenuItem { Header = "Yenile", InputGesture = new KeyGesture(Key.F5) };
+        var refresh = new MenuItem { Header = Strings.Refresh, InputGesture = new KeyGesture(Key.F5) };
         refresh.Click += async (_, _) =>
         {
             if (Browser.ActiveTab == tab && Browser.CurrentPath == parent)
@@ -230,17 +230,17 @@ public sealed partial class MainWindow : Window
                 await Browser.RefreshAsync();
             }
         };
-        var folder = new MenuItem { Header = "Klasör" };
-        var file = new MenuItem { Header = "Metin dosyası" };
+        var folder = new MenuItem { Header = Strings.Folder };
+        var file = new MenuItem { Header = Strings.TextFile };
         folder.Click += async (_, _) => await ShowCreateDialogAsync(true, tab, parent);
         file.Click += async (_, _) => await ShowCreateDialogAsync(false, tab, parent);
         var menu = new ContextMenu
         {
-            Items = { refresh, new Separator(), new MenuItem { Header = "Yeni", Items = { folder, file } } }
+            Items = { refresh, new Separator(), new MenuItem { Header = Strings.New, Items = { folder, file } } }
         };
         if (entry is { IsDirectory: true })
         {
-            var openTab = new MenuItem { Header = "Yeni sekmede aç" };
+            var openTab = new MenuItem { Header = Strings.OpenTab };
             openTab.Click += async (_, _) => await Browser.OpenTabAsync(entry.FullPath);
             menu.Items.Insert(0, new Separator());
             menu.Items.Insert(0, CreatePinMenuItem(entry.FullPath));
@@ -248,28 +248,28 @@ public sealed partial class MainWindow : Window
         }
         if (entry != null)
         {
-            var copy = new MenuItem { Header = "Yolu kopyala" };
+            var copy = new MenuItem { Header = Strings.CopyPath };
             copy.Click += async (_, _) =>
             {
                 try
                 {
                     if (Clipboard == null)
                     {
-                        Browser.Report(tab, "Panoya erişilemiyor.");
+                        Browser.Report(tab, Strings.ClipboardUnavailable);
                         return;
                     }
                     await Clipboard.SetTextAsync(entry.FullPath);
                     SetCut(null);
-                    Browser.Report(tab, "Yol kopyalandı.");
+                    Browser.Report(tab, Strings.PathCopied);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException
                     or System.Runtime.InteropServices.ExternalException or NotSupportedException)
                 {
-                    Browser.Report(tab, "Yol kopyalanamadı.");
+                    Browser.Report(tab, Strings.PathCopyFailed);
                 }
             };
             menu.Items.Add(new Separator());
-            var rename = new MenuItem { Header = "Yeniden adlandır", InputGesture = new KeyGesture(Key.F2) };
+            var rename = new MenuItem { Header = Strings.Rename, InputGesture = new KeyGesture(Key.F2) };
             rename.Click += async (_, _) =>
             {
                 if (Browser.ActiveTab == tab && Browser.CurrentPath == parent)
@@ -323,11 +323,11 @@ public sealed partial class MainWindow : Window
         }
         var input = new TextBox { Text = name };
         var error = new TextBlock { Foreground = Avalonia.Media.Brushes.LightSalmon, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
-        var cancel = new Button { Content = "İptal", IsCancel = true };
-        var create = new Button { Content = "Oluştur", IsDefault = true, Classes = { "accent" } };
+        var cancel = new Button { Content = Strings.Cancel, IsCancel = true };
+        var create = new Button { Content = Strings.Create, IsDefault = true, Classes = { "accent" } };
         var dialog = new Window
         {
-            Title = folder ? "Yeni klasör" : "Yeni metin dosyası",
+            Title = folder ? Strings.NewFolder : Strings.NewTextFile,
             Width = 390, SizeToContent = SizeToContent.Height, CanResize = false,
             RequestedThemeVariant = ActualThemeVariant, WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Content = new StackPanel
@@ -335,7 +335,7 @@ public sealed partial class MainWindow : Window
                 Margin = new Thickness(20), Spacing = 10,
                 Children =
                 {
-                    new TextBlock { Text = folder ? "Klasör adı" : "Metin dosyası adı" }, input, error,
+                    new TextBlock { Text = folder ? Strings.FolderName : Strings.TextFileName }, input, error,
                     new StackPanel
                     {
                         Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
@@ -369,10 +369,10 @@ public sealed partial class MainWindow : Window
                 dialog.IsEnabled = true;
                 error.Text = ex switch
                 {
-                    ArgumentException => "Geçerli bir ad girin.",
-                    UnauthorizedAccessException => "Bu klasöre yazma izni yok.",
-                    DirectoryNotFoundException => "Klasör artık mevcut değil.",
-                    _ => "Öğe oluşturulamadı. Adı ve yazma iznini kontrol edin."
+                    ArgumentException => Strings.ValidName,
+                    UnauthorizedAccessException => Strings.WriteDenied,
+                    DirectoryNotFoundException => Strings.FolderGone,
+                    _ => Strings.CreationFailed
                 };
                 input.Focus();
             }

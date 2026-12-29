@@ -1,16 +1,17 @@
 <Window xmlns="https://github.com/avaloniaui"
+        xmlns:lang="using:DotFileExplorer"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DotFileExplorer.Presentation.AboutWindow"
-        Title="DotFileExplorer Hakkında" Width="340" SizeToContent="Height"
+        Title="{x:Static lang:Strings.AboutApp}" Width="340" SizeToContent="Height"
         CanResize="False" WindowStartupLocation="CenterOwner"
         RequestedThemeVariant="Dark" Background="#2C2D31">
   <StackPanel Margin="28" Spacing="8" HorizontalAlignment="Center">
     <TextBlock Text="DotFileExplorer" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center"/>
     <TextBlock x:Name="VersionText" HorizontalAlignment="Center"/>
-    <TextBlock Text="© 2026 ugurozturk · MIT Lisansı" HorizontalAlignment="Center"/>
-    <Button HorizontalAlignment="Center" Content="Güncellemeleri kontrol et" Click="OnCheckUpdates"/>
-    <Button HorizontalAlignment="Center" Margin="0,12,0,0" Content="Üçüncü Taraf Yazılımlar" Click="OnPackagesClick"/>
-    <Button Content="Kapat" HorizontalAlignment="Center"
+    <TextBlock Text="{x:Static lang:Strings.Copyright}" HorizontalAlignment="Center"/>
+    <Button HorizontalAlignment="Center" Content="{x:Static lang:Strings.CheckUpdates}" Click="OnCheckUpdates"/>
+    <Button HorizontalAlignment="Center" Margin="0,12,0,0" Content="{x:Static lang:Strings.ThirdParty}" Click="OnPackagesClick"/>
+    <Button Content="{x:Static lang:Strings.Close}" HorizontalAlignment="Center"
             IsDefault="True" IsCancel="True" Click="OnClose"/>
   </StackPanel>
 </Window>
