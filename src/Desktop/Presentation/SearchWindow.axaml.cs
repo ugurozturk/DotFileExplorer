@@ -26,15 +26,15 @@ public sealed partial class SearchWindow : Window
         {
             Query.Focus();
             Summary.Text = settings.Index.Roots.Length == 0
-                ? "Ayarlardan indekslenecek klasörleri seçin." : "Aramak için bir ad yazın.";
+                ? Strings.SelectRoots : Strings.EnterQuery;
             if (settings.Index.Roots.Length == 0) return;
             Health.Text = (await IndexManager.Client.SendAsync(IndexCommand.Status)) switch
             {
-                null => "Servis kapalı. Kayıtlar güncel olmayabilir.",
-                { Paused: true } => "İndeksleme duraklatıldı.",
-                { Error: { } error } => error,
-                { Pending: > 0 } => "İndeks güncelleniyor…",
-                var state => $"{state.Count:N0} öğe indekslendi."
+                null => Strings.Offline,
+                { Paused: true } => Strings.IndexPaused,
+                { Error: { } error } => IndexManager.ErrorMessage(error),
+                { Pending: > 0 } => Strings.IndexUpdating,
+                var state => TextFormat.Count(Strings.IndexedOne, Strings.Indexed, state.Count)
             };
         };
         Closed += (_, _) => current?.Cancel();
@@ -52,21 +52,21 @@ public sealed partial class SearchWindow : Window
             if (settings.Index.Roots.Length == 0) return;
             if (string.IsNullOrEmpty(term))
             {
-                Summary.Text = "Aramak için bir ad yazın.";
+                Summary.Text = Strings.EnterQuery;
                 return;
             }
-            Summary.Text = "Aranıyor…";
+            Summary.Text = Strings.Searching;
             await Task.Delay(200, request.Token);
             var entries = await search.SearchAsync(term, settings.Listing.ShowHidden, request.Token);
             request.Token.ThrowIfCancellationRequested();
             Results.ItemsSource = entries;
             Results.SelectedIndex = entries.Count == 0 ? -1 : 0;
-            Summary.Text = entries.Count == 100 ? "İlk 100 sonuç" : $"{entries.Count} sonuç";
+            Summary.Text = entries.Count == 100 ? Strings.FirstResults : TextFormat.Count(Strings.ResultsOne, Strings.Results, entries.Count);
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }
         catch (Exception e) when (IndexManager.IsFailure(e) || e is ArgumentException)
         {
-            if (!request.IsCancellationRequested) Summary.Text = "İndeks okunamadı. Ayarları kontrol edin.";
+            if (!request.IsCancellationRequested) Summary.Text = Strings.IndexReadFailed;
         }
         finally
         {
@@ -101,6 +101,6 @@ public sealed partial class SearchWindow : Window
     {
         if (Results.SelectedItem is not DirectoryEntry entry) return;
         if (entry.IsDirectory ? Directory.Exists(entry.FullPath) : File.Exists(entry.FullPath)) Close(entry);
-        else Summary.Text = "Öğe taşınmış veya silinmiş.";
+        else Summary.Text = Strings.ItemGone;
     }
 }

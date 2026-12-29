@@ -9,7 +9,7 @@ public static class EntryNames
 {
     public static string Suggest(string parent, bool folder)
     {
-        var stem = folder ? "Yeni klasör" : "Yeni metin dosyası";
+        var stem = folder ? Strings.NewFolder : Strings.NewTextFile;
         var extension = folder ? "" : ".txt";
         var name = stem + extension;
         for (var index = 2; Path.Exists(Path.Combine(parent, name)); index++)
@@ -25,7 +25,7 @@ public static class EntryNames
             name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.Contains('\\') ||
             (OperatingSystem.IsWindows() && (name.EndsWith('.') || name.EndsWith(' '))))
         {
-            throw new ArgumentException("Geçersiz öğe adı.", nameof(name));
+            throw new ArgumentException(Strings.InvalidItemName, nameof(name));
         }
         if (!folder && !name.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
         {
@@ -34,7 +34,7 @@ public static class EntryNames
         var path = Path.Combine(parent, name);
         if (Path.Exists(path))
         {
-            throw new IOException("Bu ad zaten kullanılıyor.");
+            throw new IOException(Strings.NameTaken);
         }
         return path;
     }

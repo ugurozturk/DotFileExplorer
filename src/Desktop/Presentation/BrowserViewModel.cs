@@ -47,7 +47,7 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
     public bool HasPinnedFolders => PinnedFolders.Count > 0;
     public bool IsCurrentFolderPinned => !IsHome && IsFolderPinned(CurrentPath);
     public bool CanPinCurrentFolder => !IsHome && !IsBusy;
-    public string PinCurrentFolderText => IsCurrentFolderPinned ? "Sabitlemeyi kaldır" : "Sabitle";
+    public string PinCurrentFolderText => IsCurrentFolderPinned ? Strings.Unpin : Strings.Pin;
 
     public bool IsFolderPinned(string path) => FindPin(path) >= 0;
 
@@ -60,7 +60,7 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         var normalized = PinnedFolder.NormalizePath(path);
         if (normalized is null || !Directory.Exists(normalized))
         {
-            Report("Sabitlemek için erişilebilir bir klasör seçin.");
+            Report(Strings.PinAccessible);
             return false;
         }
         if (IsFolderPinned(normalized))
@@ -126,7 +126,7 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Report("Sabitlenen klasörler kaydedilemedi.");
+            Report(Strings.PinSaveFailed);
             return false;
         }
         Settings = settings;
@@ -231,7 +231,7 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         ArgumentNullException.ThrowIfNull(settings);
         if (!CanApplySettings)
         {
-            throw new InvalidOperationException("Klasör işlemleri devam ediyor.");
+            throw new InvalidOperationException(Strings.Busy);
         }
         settings = settings with { PinnedFolderPaths = Settings.PinnedFolderPaths };
         if (settings.Startup == StartupLocation.LastFolder && !IsHome)
@@ -299,12 +299,11 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
 
     private string HistoryLabel(bool repeat)
     {
-        var verb = repeat ? "yinele" : "geri al";
         return history.LastOperation(repeat) switch
         {
-            EntryTransferOperation.Copy => $"Kopyalamayı {verb}",
-            EntryTransferOperation.Move => $"Taşımayı {verb}",
-            _ => repeat ? "Yinele" : "Geri al"
+            EntryTransferOperation.Copy => repeat ? Strings.RedoCopy : Strings.UndoCopy,
+            EntryTransferOperation.Move => repeat ? Strings.RedoMove : Strings.UndoMove,
+            _ => repeat ? Strings.Redo : Strings.Undo
         };
     }
 
@@ -318,7 +317,7 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         IsTransferring = true;
         try
         {
-            Report(repeat ? "İşlem yineleniyor…" : "İşlem geri alınıyor…");
+            Report(repeat ? Strings.Redoing : Strings.Undoing);
             var (completed, error) = await history.ReplayAsync(repeat, dispatcher, Settings.VerifyTransferHash, RelocateFolder);
             if (!repeat)
             {
@@ -331,8 +330,10 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
                 }
             }
             await RefreshTransferLocationsAsync(paths, null);
-            var summary = $"{completed.Count} öğe {(repeat ? "yinelendi" : "geri alındı")}.";
-            Report(error is null ? summary : $"{summary} İşlem durduruldu. {error}");
+            var summary = repeat
+                ? TextFormat.Count(Strings.RedoneOne, Strings.Redone, completed.Count)
+                : TextFormat.Count(Strings.UndoneOne, Strings.Undone, completed.Count);
+            Report(error is null ? summary : TextFormat.Format(Strings.Stopped, summary, error));
         }
         finally
         {
@@ -361,10 +362,10 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         {
             foreach (var source in uniqueSources)
             {
-                var action = operation == EntryTransferOperation.Copy ? "Kopyalanıyor" : "Taşınıyor";
+                var action = operation == EntryTransferOperation.Copy ? Strings.Copying : Strings.Moving;
                 if (Settings.VerifyTransferHash)
                 {
-                    action += " ve SHA-256 ile doğrulanıyor";
+                    action += Strings.Verifying;
                 }
                 Report(origin, $"{action}… {completed.Count + skipped + errors.Count + 1}/{uniqueSources.Length}");
                 try
@@ -418,19 +419,21 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
             }
             if (completed.Count > 0) history.Record(batch, overwritten);
             await RefreshTransferLocationsAsync(uniqueSources, destination);
-            var summary = $"{completed.Count} öğe {(operation == EntryTransferOperation.Copy ? "kopyalandı" : "taşındı")}.";
-            if (completed.Count > batch.Count) summary += $" {completed.Count - batch.Count} öğe geri alınamaz.";
+            var summary = operation == EntryTransferOperation.Copy
+                ? TextFormat.Count(Strings.CopiedOne, Strings.Copied, completed.Count)
+                : TextFormat.Count(Strings.MovedOne, Strings.Moved, completed.Count);
+            if (completed.Count > batch.Count) summary += TextFormat.Count(Strings.CannotUndoOne, Strings.CannotUndo, completed.Count - batch.Count);
             if (skipped > 0)
             {
-                summary += $" {skipped} öğe atlandı.";
+                summary += TextFormat.Count(Strings.SkippedCountOne, Strings.SkippedCount, skipped);
             }
             if (errors.Count > 0)
             {
-                summary += $" {errors.Count} hata. {string.Join(" | ", errors)}";
+                summary += TextFormat.Count(Strings.ErrorsOne, Strings.Errors, errors.Count) + " " + string.Join(" | ", errors);
             }
             if (completed.Count + skipped + errors.Count < uniqueSources.Length)
             {
-                summary += " Aktarım iptal edildi.";
+                summary += Strings.TransferCancelled;
             }
             Report(origin, summary);
             return completed;
@@ -447,7 +450,7 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         ArgumentNullException.ThrowIfNull(request);
         if (!CanApplySettings || IsHome || !TransferPaths.Same(CurrentPath, request.Parent))
         {
-            return new([], "Klasör değişti veya meşgul.");
+            return new([], Strings.FolderBusy);
         }
         IsTransferring = true;
         NotifyStateChanged();
@@ -463,7 +466,7 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
                 RelocateFolders(folders);
             }
             await RefreshTransferLocationsAsync(folders.Select(x => x.Destination).ToArray(), request.Parent);
-            Report(result.Error ?? $"{result.Changes.Count} öğe yeniden adlandırıldı.");
+            Report(result.Error ?? TextFormat.Count(Strings.RenamedOne, Strings.Renamed, result.Changes.Count));
             return result;
         }
         finally
@@ -599,31 +602,31 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
             return;
         }
 
-        tab.Status = "Klasör okunuyor…";
+        tab.Status = Strings.Reading;
         NotifyStateChanged(tab);
         try
         {
             var entries = await dispatcher.DispatchAsync(new ListDirectoryRequest(path, Settings.Listing));
             tab.Navigate(path, kind);
             tab.Entries = entries;
-            tab.Status = entries.Count == 0 ? "Bu klasör boş." : $"{entries.Count} öğe";
+            tab.Status = entries.Count == 0 ? Strings.EmptyFolder : TextFormat.Count(Strings.ItemsOne, Strings.Items, entries.Count);
             RememberLastFolder(tab);
         }
         catch (ArgumentException)
         {
-            tab.Status = "Klasör yolu geçersiz.";
+            tab.Status = Strings.InvalidFolderPath;
         }
         catch (UnauthorizedAccessException)
         {
-            tab.Status = "Klasöre erişim izni yok.";
+            tab.Status = Strings.AccessDenied;
         }
         catch (DirectoryNotFoundException)
         {
-            tab.Status = "Klasör bulunamadı.";
+            tab.Status = Strings.FolderMissing;
         }
         catch (IOException)
         {
-            tab.Status = "Klasör okunamadı.";
+            tab.Status = Strings.ReadFailed;
         }
     }
 
@@ -641,7 +644,7 @@ public sealed class BrowserViewModel : INotifyPropertyChanged
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            tab.Status = "Son klasör kaydedilemedi.";
+            tab.Status = Strings.LastFolderFailed;
         }
     }
 

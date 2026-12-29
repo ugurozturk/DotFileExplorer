@@ -14,8 +14,8 @@ public sealed class BrowserTab : INotifyPropertyChanged
 
     public string CurrentPath => history[historyIndex] ?? string.Empty;
     public bool IsHome => history[historyIndex] is null;
-    public string Location => IsHome ? "Başlangıç" : CurrentPath;
-    public string FolderName => IsHome ? "Başlangıç" : Path.GetFileName(Path.TrimEndingDirectorySeparator(CurrentPath)) is { Length: > 0 } name
+    public string Location => IsHome ? Strings.Home : CurrentPath;
+    public string FolderName => IsHome ? Strings.Home : Path.GetFileName(Path.TrimEndingDirectorySeparator(CurrentPath)) is { Length: > 0 } name
         ? name
         : CurrentPath;
 

@@ -1,60 +1,61 @@
 <Window xmlns="https://github.com/avaloniaui"
+        xmlns:lang="using:DotFileExplorer"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="using:DotFileExplorer.Presentation"
         x:Class="DotFileExplorer.Presentation.RenameWindow"
-        Title="Toplu yeniden adlandır" Width="840" Height="590" MinWidth="720" MinHeight="480"
+        Title="{x:Static lang:Strings.BatchRename}" Width="840" Height="590" MinWidth="720" MinHeight="480"
         WindowStartupLocation="CenterOwner" RequestedThemeVariant="Dark" Background="#2C2D31">
   <Grid Margin="24,20" RowDefinitions="Auto,*,Auto,Auto">
     <StackPanel x:Name="Editor" Spacing="12">
       <StackPanel x:Name="Single" Spacing="6">
-        <TextBlock Text="Yeni ad" FontWeight="SemiBold"/>
+        <TextBlock Text="{x:Static lang:Strings.NewName}" FontWeight="SemiBold"/>
         <TextBox x:Name="Exact"/>
       </StackPanel>
       <StackPanel x:Name="Rules" Spacing="12">
         <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
           <StackPanel Spacing="6">
-            <TextBlock Text="İşlem" FontWeight="SemiBold"/>
+            <TextBlock Text="{x:Static lang:Strings.Operation}" FontWeight="SemiBold"/>
             <ComboBox x:Name="Mode" SelectedIndex="0" HorizontalAlignment="Stretch">
-              <ComboBoxItem>Bul ve değiştir</ComboBoxItem>
-              <ComboBoxItem>Metin ekle</ComboBoxItem>
-              <ComboBoxItem>Numaralandır</ComboBoxItem>
-              <ComboBoxItem>Harf biçimi</ComboBoxItem>
+              <ComboBoxItem Content="{x:Static lang:Strings.FindReplace}"/>
+              <ComboBoxItem Content="{x:Static lang:Strings.AddText}"/>
+              <ComboBoxItem Content="{x:Static lang:Strings.Numbering}"/>
+              <ComboBoxItem Content="{x:Static lang:Strings.LetterCase}"/>
             </ComboBox>
           </StackPanel>
           <StackPanel Grid.Column="1" Spacing="6">
-            <TextBlock Text="Uygulanacak bölüm" FontWeight="SemiBold"/>
+            <TextBlock Text="{x:Static lang:Strings.ApplyTo}" FontWeight="SemiBold"/>
             <ComboBox x:Name="Part" SelectedIndex="0" HorizontalAlignment="Stretch">
-              <ComboBoxItem>Yalnızca ad</ComboBoxItem>
-              <ComboBoxItem>Yalnızca uzantı</ComboBoxItem>
-              <ComboBoxItem>Uzantı dahil tam ad</ComboBoxItem>
+              <ComboBoxItem Content="{x:Static lang:Strings.NameOnly}"/>
+              <ComboBoxItem Content="{x:Static lang:Strings.ExtensionOnly}"/>
+              <ComboBoxItem Content="{x:Static lang:Strings.FullName}"/>
             </ComboBox>
           </StackPanel>
         </Grid>
         <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
-          <TextBox x:Name="Find" Watermark="Bul"/>
-          <TextBox x:Name="Replacement" Grid.Column="1" Watermark="Değiştir • Boş bırakırsanız eşleşen metin silinir"/>
-          <TextBox x:Name="Addition" Watermark="Eklenecek metin"/>
-          <TextBox x:Name="Common" Watermark="Ortak ad • Boşsa mevcut ad kullanılır"/>
+          <TextBox x:Name="Find" Watermark="{x:Static lang:Strings.Find}"/>
+          <TextBox x:Name="Replacement" Grid.Column="1" Watermark="{x:Static lang:Strings.ReplaceHint}"/>
+          <TextBox x:Name="Addition" Watermark="{x:Static lang:Strings.InsertText}"/>
+          <TextBox x:Name="Common" Watermark="{x:Static lang:Strings.SharedName}"/>
           <ComboBox x:Name="InsertPosition" Grid.Column="1" SelectedIndex="0" HorizontalAlignment="Stretch">
-            <ComboBoxItem>Sona ekle</ComboBoxItem>
-            <ComboBoxItem>Başa ekle</ComboBoxItem>
+            <ComboBoxItem Content="{x:Static lang:Strings.Append}"/>
+            <ComboBoxItem Content="{x:Static lang:Strings.Prepend}"/>
           </ComboBox>
           <ComboBox x:Name="LetterCase" SelectedIndex="0" HorizontalAlignment="Stretch">
-            <ComboBoxItem>BÜYÜK HARF</ComboBoxItem>
-            <ComboBoxItem>küçük harf</ComboBoxItem>
-            <ComboBoxItem>İlk Harfleri Büyüt</ComboBoxItem>
+            <ComboBoxItem Content="{x:Static lang:Strings.Uppercase}"/>
+            <ComboBoxItem Content="{x:Static lang:Strings.Lowercase}"/>
+            <ComboBoxItem Content="{x:Static lang:Strings.TitleCase}"/>
           </ComboBox>
         </Grid>
         <StackPanel x:Name="Options" Orientation="Horizontal" Spacing="20">
-          <CheckBox x:Name="MatchCase" Content="Büyük/küçük harfe duyarlı"/>
-          <CheckBox x:Name="UseRegex" Content="Düzenli ifade (Regex)" ToolTip.Tip="Yakalama grupları için $1, $2 kullanın."/>
+          <CheckBox x:Name="MatchCase" Content="{x:Static lang:Strings.MatchCase}"/>
+          <CheckBox x:Name="UseRegex" Content="{x:Static lang:Strings.Regex}" ToolTip.Tip="{x:Static lang:Strings.CaptureHint}"/>
         </StackPanel>
         <StackPanel x:Name="Numbers" Orientation="Horizontal" Spacing="10">
-          <TextBlock Text="Başlangıç" VerticalAlignment="Center"/>
+          <TextBlock Text="{x:Static lang:Strings.StartAt}" VerticalAlignment="Center"/>
           <NumericUpDown x:Name="StartNumber" Minimum="0" Maximum="2147483647" Value="1" Width="144" FormatString="0"/>
-          <TextBlock Text="Basamak" VerticalAlignment="Center"/>
+          <TextBlock Text="{x:Static lang:Strings.Digits}" VerticalAlignment="Center"/>
           <NumericUpDown x:Name="Digits" Minimum="1" Maximum="10" Value="3" Width="92" FormatString="0"/>
-          <TextBlock Text="Ayraç" VerticalAlignment="Center"/>
+          <TextBlock Text="{x:Static lang:Strings.Separator}" VerticalAlignment="Center"/>
           <TextBox x:Name="SeparatorText" Text="_" Width="110"/>
         </StackPanel>
       </StackPanel>
@@ -62,10 +63,10 @@
     <Border Grid.Row="1" x:Name="PreviewPanel" Margin="0,18,0,0" Background="#212226" CornerRadius="6" ClipToBounds="True">
       <Grid RowDefinitions="Auto,*">
         <Grid ColumnDefinitions="40,*,*,166" Background="#383A40" Height="40" Margin="12,0">
-          <CheckBox x:Name="SelectAll" IsChecked="True" AutomationProperties.Name="Tümünü seç"/>
-          <TextBlock Grid.Column="1" Text="Mevcut ad" VerticalAlignment="Center"/>
-          <TextBlock Grid.Column="2" Text="Yeni ad" VerticalAlignment="Center"/>
-          <TextBlock Grid.Column="3" Text="Durum" VerticalAlignment="Center"/>
+          <CheckBox x:Name="SelectAll" IsChecked="True" AutomationProperties.Name="{x:Static lang:Strings.SelectAll}"/>
+          <TextBlock Grid.Column="1" Text="{x:Static lang:Strings.CurrentName}" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="2" Text="{x:Static lang:Strings.NewName}" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="3" Text="{x:Static lang:Strings.Status}" VerticalAlignment="Center"/>
         </Grid>
         <ListBox Grid.Row="1" x:Name="Rows" Background="Transparent" BorderThickness="0" Padding="0"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -93,8 +94,8 @@
     </ScrollViewer>
     <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" Margin="0,8,0,0">
       <TextBlock x:Name="Summary" VerticalAlignment="Center" TextWrapping="Wrap"/>
-      <Button Grid.Column="1" x:Name="Cancel" Content="İptal" IsCancel="True"/>
-      <Button Grid.Column="2" x:Name="Apply" Content="Yeniden adlandır" IsDefault="True" Classes="accent" IsEnabled="False"/>
+      <Button Grid.Column="1" x:Name="Cancel" Content="{x:Static lang:Strings.Cancel}" IsCancel="True"/>
+      <Button Grid.Column="2" x:Name="Apply" Content="{x:Static lang:Strings.Rename}" IsDefault="True" Classes="accent" IsEnabled="False"/>
     </Grid>
   </Grid>
 </Window>

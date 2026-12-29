@@ -114,7 +114,7 @@ public sealed class RenameEntriesHandler : IRequestHandler<RenameEntriesRequest,
             string? error = null;
             if (!existing.TryGetValue(item.Name, out var folder) || folder != item.IsDirectory)
             {
-                error = "Kaynak değişti veya bulunamadı.";
+                error = Strings.SourceChanged;
             }
             else if (item.Changed)
             {
@@ -125,11 +125,11 @@ public sealed class RenameEntriesHandler : IRequestHandler<RenameEntriesRequest,
                     (target.EndsWith('.') || target.EndsWith(' ') ||
                      Regex.IsMatch(target, @"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)))
                 {
-                    error = "Geçersiz ad.";
+                    error = Strings.InvalidName;
                 }
                 else if (duplicates.Contains(target) || occupied.Contains(target))
                 {
-                    error = "Ad çakışması.";
+                    error = Strings.NameConflict;
                 }
             }
             items[i] = item with { Error = error };
@@ -165,7 +165,7 @@ public sealed class RenameEntriesHandler : IRequestHandler<RenameEntriesRequest,
         }
         if (items.DistinctBy(x => x.Name).Count() != items.Length)
         {
-            return new([], "Aynı kaynak birden fazla kez seçildi.");
+            return new([], Strings.DuplicateSource);
         }
         var changes = items.Where(x => x.Changed).ToArray();
         var current = changes.Select(x => x.Name).ToArray();
@@ -206,9 +206,9 @@ public sealed class RenameEntriesHandler : IRequestHandler<RenameEntriesRequest,
                 }
             }
             var remaining = changes.Select((item, i) => item with { Target = current[i] }).Where(x => x.Changed).ToArray();
-            var detail = remaining.Length == 0 ? "" : "\nGeri alınamayanlar:\n" +
+            var detail = remaining.Length == 0 ? "" : Strings.RollbackFailures +
                 string.Join("\n", remaining.Select(x => $"{x.Name} → {x.Target}"));
-            return new(remaining, $"Yeniden adlandırılamadı. {ex.Message}{detail}");
+            return new(remaining, TextFormat.Format(Strings.RenameFailed, ex.Message, detail));
         }
     }
 }

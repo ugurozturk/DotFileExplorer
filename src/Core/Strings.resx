@@ -1,0 +1,41 @@
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="BackupLocation" xml:space="preserve"><value> Previous destination preserved at {0}</value></data>
+  <data name="DestinationMissing" xml:space="preserve"><value>Destination folder not found.</value></data>
+  <data name="DuplicateSource" xml:space="preserve"><value>The same source was selected more than once.</value></data>
+  <data name="FolderChanged" xml:space="preserve"><value>Folder changed or could not be found: {0}</value></data>
+  <data name="FolderMismatch" xml:space="preserve"><value>Folder contents differ: {0}</value></data>
+  <data name="HashMismatch" xml:space="preserve"><value>File hashes differ: {0}</value></data>
+  <data name="InvalidItemName" xml:space="preserve"><value>Invalid item name.</value></data>
+  <data name="InvalidName" xml:space="preserve"><value>Invalid name.</value></data>
+  <data name="InvalidTransferPath" xml:space="preserve"><value>Invalid transfer path.</value></data>
+  <data name="ItemChanged" xml:space="preserve"><value>Item changed: {0}</value></data>
+  <data name="LinkMismatch" xml:space="preserve"><value>Symbolic links differ: {0}</value></data>
+  <data name="LocalDisk" xml:space="preserve"><value>Local disk</value></data>
+  <data name="MountReadFailed" xml:space="preserve"><value>Could not read mounted volumes.</value></data>
+  <data name="MountedDrive" xml:space="preserve"><value>Folder contains a mounted drive: {0}</value></data>
+  <data name="NameConflict" xml:space="preserve"><value>Name conflict.</value></data>
+  <data name="NameTaken" xml:space="preserve"><value>This name is already in use.</value></data>
+  <data name="NewFolder" xml:space="preserve"><value>New folder</value></data>
+  <data name="NewTextFile" xml:space="preserve"><value>New text file</value></data>
+  <data name="RecursiveTransfer" xml:space="preserve"><value>A folder cannot be transferred into itself or a subfolder.</value></data>
+  <data name="RenameFailed" xml:space="preserve"><value>Could not rename. {0}{1}</value></data>
+  <data name="ReplaceParent" xml:space="preserve"><value>An item cannot replace itself or its parent folder.</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>Could not restore the destination. Previous item at {0}</value></data>
+  <data name="RollbackFailures" xml:space="preserve"><value>
+Could not undo the following changes:
+</value></data>
+  <data name="RootTransfer" xml:space="preserve"><value>A drive root cannot be transferred.</value></data>
+  <data name="SourceChanged" xml:space="preserve"><value>The source changed or could not be found.</value></data>
+  <data name="SourceCleanupFailed" xml:space="preserve"><value>Item copied, but the source could not be fully removed. {0}{1}</value></data>
+  <data name="StopIndexFailed" xml:space="preserve"><value>Could not stop the indexing service.</value></data>
+  <data name="TransferSourceChanged" xml:space="preserve"><value>Source changed during transfer: {0}</value></data>
+  <data name="TypeMismatch" xml:space="preserve"><value>Item types differ: {0}</value></data>
+  <data name="UnknownLink" xml:space="preserve"><value>Unknown link: {0}</value></data>
+  <data name="UnsupportedIndex" xml:space="preserve"><value>Unsupported index version.</value></data>
+  <data name="UnsupportedLink" xml:space="preserve"><value>Unsupported link type.</value></data>
+  <data name="VerificationFailed" xml:space="preserve"><value>SHA-256 verification failed. The source was preserved. {0}</value></data>
+</root>

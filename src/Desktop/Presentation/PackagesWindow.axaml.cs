@@ -17,8 +17,8 @@ public sealed record PackageInfo(string Name, string Version, string License)
             var identity = fields[0].Split('/');
             var license = fields[1] switch
             {
-                "" => "Belirtilmemiş",
-                "LICENSE" => "Lisans dosyası",
+                "" => Strings.Unspecified,
+                "LICENSE" => Strings.LicenseFile,
                 var expression => expression
             };
             yield return new PackageInfo(identity[0], identity[1], license);

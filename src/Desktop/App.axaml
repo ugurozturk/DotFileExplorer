@@ -1,11 +1,12 @@
 <Application xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lang="using:DotFileExplorer"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="DotFileExplorer.App"
              Name="DotFileExplorer"
              RequestedThemeVariant="Default">
   <NativeMenu.Menu>
     <NativeMenu>
-      <NativeMenuItem Header="DotFileExplorer Hakkında" Click="OnAboutClick"/>
+      <NativeMenuItem Header="{x:Static lang:Strings.AboutApp}" Click="OnAboutClick"/>
     </NativeMenu>
   </NativeMenu.Menu>
   <Application.Styles>

@@ -41,7 +41,7 @@ public sealed class UpdateService
         CancellationToken cancellationToken = default)
     {
         var current = ReleaseVersion.Parse(currentVersion)
-            ?? throw new InvalidOperationException("Kurulu sürüm numarası okunamadı.");
+            ?? throw new InvalidOperationException(Strings.VersionFailed);
         ReleaseVersion best = current;
         UpdateRelease? update = null;
         var pending = false;
@@ -49,7 +49,7 @@ public sealed class UpdateService
         {
             var releases = await client.GetFromJsonAsync<GitHubRelease[]>(
                 $"https://api.github.com/repos/{Repository}/releases?per_page=100&page={page}", cancellationToken)
-                .ConfigureAwait(false) ?? throw new InvalidDataException("Sürüm bilgisi okunamadı.");
+                .ConfigureAwait(false) ?? throw new InvalidDataException(Strings.ReleaseFailed);
             foreach (var release in releases)
             {
                 var version = ReleaseVersion.Parse(release.Tag);
@@ -85,7 +85,7 @@ public sealed class UpdateService
         if (ReleaseVersion.Parse(release.Tag) is null ||
             !KnownAssetNames.Contains(release.AssetName, StringComparer.Ordinal) || release.Size <= 0)
         {
-            throw new InvalidDataException("Güncelleme paketi geçersiz.");
+            throw new InvalidDataException(Strings.InvalidPackage);
         }
         var baseUrl = $"https://github.com/{Repository}/releases/download/{Uri.EscapeDataString(release.Tag)}/";
         var checksumText = await client.GetStringAsync(baseUrl + Checksums, cancellationToken).ConfigureAwait(false);
@@ -110,7 +110,7 @@ public sealed class UpdateService
                 received += count;
                 if (received > release.Size)
                 {
-                    throw new InvalidDataException("İndirilen paketin boyutu geçersiz.");
+                    throw new InvalidDataException(Strings.InvalidSize);
                 }
                 await output.WriteAsync(buffer.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
                 hash.AppendData(buffer, 0, count);
@@ -119,7 +119,7 @@ public sealed class UpdateService
             if (received != release.Size ||
                 !string.Equals(Convert.ToHexString(hash.GetHashAndReset()), expected, StringComparison.OrdinalIgnoreCase))
             {
-                throw new InvalidDataException("Güncelleme paketinin SHA-256 doğrulaması başarısız.");
+                throw new InvalidDataException(Strings.InvalidHash);
             }
             complete = true;
             return path;
@@ -147,7 +147,7 @@ public sealed class UpdateService
             .Select(parts => parts[0]).ToArray();
         if (matches.Length != 1 || matches[0].Length != 64 || !matches[0].All(Uri.IsHexDigit))
         {
-            throw new InvalidDataException("Güncelleme paketinin SHA-256 bilgisi bulunamadı.");
+            throw new InvalidDataException(Strings.NoHash);
         }
         return matches[0];
     }

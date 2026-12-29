@@ -51,7 +51,7 @@ public sealed class IndexerHost(IndexPaths paths) : IIndexerClient
                 await Task.Delay(100).ConfigureAwait(false);
             }
         }
-        throw new IOException("İndeksleme servisi durdurulamadı.");
+        throw new IOException(Core.Strings.StopIndexFailed);
     }
 
     private FileStream Acquire() => File.Open(lease, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);

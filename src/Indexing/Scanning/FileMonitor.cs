@@ -44,7 +44,7 @@ internal sealed class FileMonitor(IndexPaths paths, IIndexJobQueue queue) : IFil
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException
                 or PlatformNotSupportedException or System.ComponentModel.Win32Exception)
             {
-                Error = "Bazı klasörler izlenemiyor. Periyodik tarama kullanılacak.";
+                Error = IndexStatus.MonitorUnavailable;
             }
         }
     }

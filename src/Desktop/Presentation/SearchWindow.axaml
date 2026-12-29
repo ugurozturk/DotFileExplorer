@@ -1,11 +1,12 @@
 <Window xmlns="https://github.com/avaloniaui"
+        xmlns:lang="using:DotFileExplorer"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:b="clr-namespace:DotFileExplorer.Core.Browsing;assembly=DotFileExplorer.Core"
         x:Class="DotFileExplorer.Presentation.SearchWindow"
-        Title="Hızlı arama" Width="640" Height="460" MinWidth="370" MinHeight="250"
+        Title="{x:Static lang:Strings.QuickSearch}" Width="640" Height="460" MinWidth="370" MinHeight="250"
         WindowStartupLocation="CenterOwner" RequestedThemeVariant="Dark" Background="#2C2D31">
   <Grid Margin="18" RowDefinitions="Auto,*,Auto" RowSpacing="12">
-    <TextBox x:Name="Query" FontSize="17" Watermark="Tüm indekste dosya veya klasör ara…"
+    <TextBox x:Name="Query" FontSize="17" Watermark="{x:Static lang:Strings.SearchHint}"
              MaxLength="256" TextChanged="OnQuery"/>
     <ListBox Grid.Row="1" x:Name="Results" Background="Transparent" BorderThickness="0"
              DoubleTapped="OnOpen" AutoScrollToSelectedItem="True">
@@ -17,8 +18,8 @@
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="b:DirectoryEntry">
           <Grid ColumnDefinitions="60,*" Margin="0,3">
-            <TextBlock Text="Klasör" Foreground="#91BCFF" IsVisible="{Binding IsDirectory}" VerticalAlignment="Center"/>
-            <TextBlock Text="Dosya" Foreground="#B6B8C0" IsVisible="{Binding !IsDirectory}" VerticalAlignment="Center"/>
+            <TextBlock Text="{x:Static lang:Strings.Folder}" Foreground="#91BCFF" IsVisible="{Binding IsDirectory}" VerticalAlignment="Center"/>
+            <TextBlock Text="{x:Static lang:Strings.FileLabel}" Foreground="#B6B8C0" IsVisible="{Binding !IsDirectory}" VerticalAlignment="Center"/>
             <StackPanel Grid.Column="1">
               <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
               <TextBlock Text="{Binding FullPath}" FontSize="12" Foreground="#B6B8C0"
@@ -33,7 +34,7 @@
         <TextBlock x:Name="Summary" TextWrapping="Wrap"/>
         <TextBlock x:Name="Health" Foreground="#B6B8C0" FontSize="12" TextWrapping="Wrap"/>
       </StackPanel>
-      <Button Grid.Column="1" Content="Ayarlar" Click="OnSettings"/>
+      <Button Grid.Column="1" Content="{x:Static lang:Strings.Settings}" Click="OnSettings"/>
     </Grid>
   </Grid>
 </Window>

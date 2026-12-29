@@ -1,0 +1,295 @@
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="About" xml:space="preserve"><value>Hakkında</value></data>
+  <data name="AboutApp" xml:space="preserve"><value>DotFileExplorer Hakkında</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>Klasöre erişim izni yok.</value></data>
+  <data name="AccessibleFolder" xml:space="preserve"><value>Erişilebilir bir klasör seçin.</value></data>
+  <data name="AccessibleRoot" xml:space="preserve"><value>Bağlantı olmayan, erişilebilir bir klasör seçin.</value></data>
+  <data name="AddFolder" xml:space="preserve"><value>Klasör ekle…</value></data>
+  <data name="AddText" xml:space="preserve"><value>Metin ekle</value></data>
+  <data name="AllTags" xml:space="preserve"><value>Tüm etiketler</value></data>
+  <data name="AppUpdate" xml:space="preserve"><value>Uygulama güncellemesi</value></data>
+  <data name="Append" xml:space="preserve"><value>Sona ekle</value></data>
+  <data name="ApplyTo" xml:space="preserve"><value>Uygulanacak bölüm</value></data>
+  <data name="Back" xml:space="preserve"><value>Geri</value></data>
+  <data name="BackupPreserved" xml:space="preserve"><value>Kurulum değiştirilemedi. Yedek korundu: {0}</value></data>
+  <data name="BatchRename" xml:space="preserve"><value>Toplu yeniden adlandır</value></data>
+  <data name="Busy" xml:space="preserve"><value>Klasör işlemleri devam ediyor.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="CannotUndo" xml:space="preserve"><value> {0} öğe geri alınamaz.</value></data>
+  <data name="CannotUndoOne" xml:space="preserve"><value> {0} öğe geri alınamaz.</value></data>
+  <data name="CaptureHint" xml:space="preserve"><value>Yakalama grupları için $1, $2 kullanın.</value></data>
+  <data name="CheckFailed" xml:space="preserve"><value>Güncelleme kontrolü başarısız. Bağlantınızı kontrol edip tekrar deneyin. {0}</value></data>
+  <data name="CheckStartup" xml:space="preserve"><value>Açılışta güncellemeleri kontrol et</value></data>
+  <data name="CheckUpdates" xml:space="preserve"><value>Güncellemeleri kontrol et</value></data>
+  <data name="Checking" xml:space="preserve"><value>Güncellemeler kontrol ediliyor…</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>Klasör seç…</value></data>
+  <data name="ClipboardCopy" xml:space="preserve"><value>{0} öğe kopyalanmak üzere panoya alındı.</value></data>
+  <data name="ClipboardCopyOne" xml:space="preserve"><value>{0} öğe kopyalanmak üzere panoya alındı.</value></data>
+  <data name="ClipboardCut" xml:space="preserve"><value>{0} öğe taşınmak üzere panoya alındı.</value></data>
+  <data name="ClipboardCutOne" xml:space="preserve"><value>{0} öğe taşınmak üzere panoya alındı.</value></data>
+  <data name="ClipboardEmpty" xml:space="preserve"><value>Panoda yapıştırılabilecek yerel dosya veya klasör yok.</value></data>
+  <data name="ClipboardFailed" xml:space="preserve"><value>Pano işlemi tamamlanamadı. {0}</value></data>
+  <data name="ClipboardUnavailable" xml:space="preserve"><value>Panoya erişilemiyor.</value></data>
+  <data name="Close" xml:space="preserve"><value>Kapat</value></data>
+  <data name="CloseTab" xml:space="preserve"><value>Sekmeyi kapat</value></data>
+  <data name="Cloud" xml:space="preserve"><value>Bulut</value></data>
+  <data name="CloudDrives" xml:space="preserve"><value>Bulut sürücüleri</value></data>
+  <data name="ConfigurationFailed" xml:space="preserve"><value>Ayarlar kaydedildi ancak servis yapılandırılamadı. </value></data>
+  <data name="ConfirmReplace" xml:space="preserve"><value>Üzerine yaz…</value></data>
+  <data name="Conflict" xml:space="preserve"><value>Aynı isimde öğe var</value></data>
+  <data name="Copied" xml:space="preserve"><value>{0} öğe kopyalandı.</value></data>
+  <data name="CopiedOne" xml:space="preserve"><value>{0} öğe kopyalandı.</value></data>
+  <data name="Copy" xml:space="preserve"><value>Kopyala</value></data>
+  <data name="CopyPath" xml:space="preserve"><value>Yolu kopyala</value></data>
+  <data name="Copying" xml:space="preserve"><value>Kopyalanıyor</value></data>
+  <data name="Copyright" xml:space="preserve"><value>© 2026 ugurozturk · MIT Lisansı</value></data>
+  <data name="Create" xml:space="preserve"><value>Oluştur</value></data>
+  <data name="CreationFailed" xml:space="preserve"><value>Öğe oluşturulamadı. Adı ve yazma iznini kontrol edin.</value></data>
+  <data name="CurrentName" xml:space="preserve"><value>Mevcut ad</value></data>
+  <data name="CustomFolder" xml:space="preserve"><value>Özel klasör</value></data>
+  <data name="Cut" xml:space="preserve"><value>Kes</value></data>
+  <data name="CutCancelled" xml:space="preserve"><value>Kesme iptal edildi.</value></data>
+  <data name="CutUnsupported" xml:space="preserve"><value>Bu sistemde kesme desteklenmiyor. Öğeler kopyalandı.</value></data>
+  <data name="DataUnavailable" xml:space="preserve"><value>Güncelleme için gereken uygulama verisi dizinine erişilemiyor.</value></data>
+  <data name="DependencyHint" xml:space="preserve"><value>Liste doğrudan ve dolaylı bağımlılıkları içerir. Ayrıntılar için paket adına tıklayın.</value></data>
+  <data name="Desktop" xml:space="preserve"><value>Masaüstü</value></data>
+  <data name="DestinationUnavailable" xml:space="preserve"><value>Hedef kullanılamıyor: {0}</value></data>
+  <data name="Details" xml:space="preserve"><value>Ayrıntılar</value></data>
+  <data name="Digits" xml:space="preserve"><value>Basamak</value></data>
+  <data name="Documents" xml:space="preserve"><value>Belgeler</value></data>
+  <data name="Downloading" xml:space="preserve"><value>Güncelleme indiriliyor…</value></data>
+  <data name="DragFailed" xml:space="preserve"><value>Öğe sürüklenemedi: {0}</value></data>
+  <data name="DragFolders" xml:space="preserve"><value>Klasörleri buraya sürükleyin</value></data>
+  <data name="Drives" xml:space="preserve"><value>Sürücüler</value></data>
+  <data name="DropFailed" xml:space="preserve"><value>Sürükle bırak işlemi tamamlanamadı: {0}</value></data>
+  <data name="EmptyFolder" xml:space="preserve"><value>Bu klasör boş.</value></data>
+  <data name="EnterQuery" xml:space="preserve"><value>Aramak için bir ad yazın.</value></data>
+  <data name="Errors" xml:space="preserve"><value> {0} hata.</value></data>
+  <data name="ErrorsOne" xml:space="preserve"><value> {0} hata.</value></data>
+  <data name="Exists" xml:space="preserve"><value>{0} zaten var.</value></data>
+  <data name="ExitTimeout" xml:space="preserve"><value>Uygulamanın kapanması beklenirken zaman aşımı oluştu.</value></data>
+  <data name="ExtensionOnly" xml:space="preserve"><value>Yalnızca uzantı</value></data>
+  <data name="ExtraFiles" xml:space="preserve"><value>Kurulum klasöründe paket dışı dosyalar var. Güncellemeyi elle kurun.</value></data>
+  <data name="Failure" xml:space="preserve"><value>Güncelleme başarısız: {0}</value></data>
+  <data name="FileLabel" xml:space="preserve"><value>Dosya</value></data>
+  <data name="Find" xml:space="preserve"><value>Bul</value></data>
+  <data name="FindReplace" xml:space="preserve"><value>Bul ve değiştir</value></data>
+  <data name="Finder" xml:space="preserve"><value>Finder’da Uygulamalar klasörüne kopyalayın ve oradan açın.</value></data>
+  <data name="FirstResults" xml:space="preserve"><value>İlk 100 sonuç</value></data>
+  <data name="Folder" xml:space="preserve"><value>Klasör</value></data>
+  <data name="FolderBusy" xml:space="preserve"><value>Klasör değişti veya meşgul.</value></data>
+  <data name="FolderContents" xml:space="preserve"><value>Klasör içeriği</value></data>
+  <data name="FolderGone" xml:space="preserve"><value>Klasör artık mevcut değil.</value></data>
+  <data name="FolderMissing" xml:space="preserve"><value>Klasör bulunamadı.</value></data>
+  <data name="FolderName" xml:space="preserve"><value>Klasör adı</value></data>
+  <data name="FolderView" xml:space="preserve"><value>Klasör görünümü</value></data>
+  <data name="FoldersFirst" xml:space="preserve"><value>Klasörleri önce göster</value></data>
+  <data name="Forward" xml:space="preserve"><value>İleri</value></data>
+  <data name="FullName" xml:space="preserve"><value>Uzantı dahil tam ad</value></data>
+  <data name="HashHint" xml:space="preserve"><value>Uygulamanın yaptığı kopyalama ve taşımalarda dosya içeriğini doğrular. İşlem süresi ve taşıma için gereken disk alanı artabilir.</value></data>
+  <data name="HelperFailed" xml:space="preserve"><value>Güncelleme aracı başarısız: {0}</value></data>
+  <data name="HelperStartFailed" xml:space="preserve"><value>Güncelleme aracı başlatılamadı.</value></data>
+  <data name="Home" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="IndexCount" xml:space="preserve"><value>{0:N0} öğe</value></data>
+  <data name="IndexCountOne" xml:space="preserve"><value>{0:N0} öğe</value></data>
+  <data name="IndexDisabled" xml:space="preserve"><value>İndeksleme etkin değil.</value></data>
+  <data name="IndexHint" xml:space="preserve"><value>Seçilen klasörlerin alt dizinleri de aranır. Uygulama kapandığında indeksleme oturum boyunca devam eder.</value></data>
+  <data name="IndexNames" xml:space="preserve"><value>Dosya ve klasör adlarını indeksle</value></data>
+  <data name="IndexPaused" xml:space="preserve"><value>İndeksleme duraklatıldı.</value></data>
+  <data name="IndexReadFailed" xml:space="preserve"><value>İndeks okunamadı. Ayarları kontrol edin.</value></data>
+  <data name="IndexStartupFailed" xml:space="preserve"><value>İndeksleme servisi başlatılamadı. Ayarları kontrol edin.</value></data>
+  <data name="IndexUpdating" xml:space="preserve"><value>İndeks güncelleniyor…</value></data>
+  <data name="Indexed" xml:space="preserve"><value>{0:N0} öğe indekslendi.</value></data>
+  <data name="IndexedFolders" xml:space="preserve"><value>İndekslenen klasörler</value></data>
+  <data name="IndexedOne" xml:space="preserve"><value>{0:N0} öğe indekslendi.</value></data>
+  <data name="Indexing" xml:space="preserve"><value>İndeksleme</value></data>
+  <data name="InsertText" xml:space="preserve"><value>Eklenecek metin</value></data>
+  <data name="InstallFailed" xml:space="preserve"><value>Kurulum değiştirilemedi.</value></data>
+  <data name="InstalledVersion" xml:space="preserve"><value>Kurulu sürüm {0}</value></data>
+  <data name="InvalidArchivePath" xml:space="preserve"><value>Arşivde geçersiz dosya yolu var.</value></data>
+  <data name="InvalidArchiveType" xml:space="preserve"><value>Arşivde desteklenmeyen dosya türü var.</value></data>
+  <data name="InvalidDrop" xml:space="preserve"><value>Bu alana bırakılamaz</value></data>
+  <data name="InvalidFolderPath" xml:space="preserve"><value>Klasör yolu geçersiz.</value></data>
+  <data name="InvalidHash" xml:space="preserve"><value>Güncelleme paketinin SHA-256 doğrulaması başarısız.</value></data>
+  <data name="InvalidInstallation" xml:space="preserve"><value>Güncelleme isteğinin kurulum konumu geçersiz.</value></data>
+  <data name="InvalidPackage" xml:space="preserve"><value>Güncelleme paketi geçersiz.</value></data>
+  <data name="InvalidRegex" xml:space="preserve"><value>Geçersiz düzenli ifade. </value></data>
+  <data name="InvalidSize" xml:space="preserve"><value>İndirilen paketin boyutu geçersiz.</value></data>
+  <data name="Irreversible" xml:space="preserve"><value>Bu işlem geri alınamaz</value></data>
+  <data name="ItemGone" xml:space="preserve"><value>Öğe taşınmış veya silinmiş.</value></data>
+  <data name="Items" xml:space="preserve"><value>{0} öğe</value></data>
+  <data name="ItemsOne" xml:space="preserve"><value>{0} öğe</value></data>
+  <data name="KeepBoth" xml:space="preserve"><value>İkisini de tut</value></data>
+  <data name="Kind" xml:space="preserve"><value>Tür</value></data>
+  <data name="LanguageLabel" xml:space="preserve"><value>Dil / Language</value></data>
+  <data name="LastFolder" xml:space="preserve"><value>Son açılan klasör</value></data>
+  <data name="LastFolderFailed" xml:space="preserve"><value>Son klasör kaydedilemedi.</value></data>
+  <data name="LaunchFailed" xml:space="preserve"><value>Yeni sürüm başlatılamadı.</value></data>
+  <data name="LetterCase" xml:space="preserve"><value>Harf biçimi</value></data>
+  <data name="LicenseFile" xml:space="preserve"><value>Lisans dosyası</value></data>
+  <data name="LocationUnsupported" xml:space="preserve"><value>Kurulum konumu güncellenemiyor.</value></data>
+  <data name="Login" xml:space="preserve"><value>Oturum açıldığında başlat</value></data>
+  <data name="LoginCreateFailed" xml:space="preserve"><value>Oturum görevi oluşturulamadı.</value></data>
+  <data name="LoginRemoveFailed" xml:space="preserve"><value>Oturum görevi kaldırılamadı.</value></data>
+  <data name="Lowercase" xml:space="preserve"><value>küçük harf</value></data>
+  <data name="ManualInstall" xml:space="preserve"><value>Bu kurulum otomatik olarak değiştirilemiyor. GitHub Releases üzerinden paketi kurun.</value></data>
+  <data name="MatchCase" xml:space="preserve"><value>Büyük/küçük harfe duyarlı</value></data>
+  <data name="MissingExecutable" xml:space="preserve"><value>Güncelleme paketinde çalıştırılabilir dosya bulunamadı.</value></data>
+  <data name="MissingItem" xml:space="preserve"><value>Öğe bulunamadı: {0}</value></data>
+  <data name="Move" xml:space="preserve"><value>Taşı</value></data>
+  <data name="Moved" xml:space="preserve"><value>{0} öğe taşındı.</value></data>
+  <data name="MovedOne" xml:space="preserve"><value>{0} öğe taşındı.</value></data>
+  <data name="Moving" xml:space="preserve"><value>Taşınıyor</value></data>
+  <data name="Name" xml:space="preserve"><value>Ad</value></data>
+  <data name="NameOnly" xml:space="preserve"><value>Yalnızca ad</value></data>
+  <data name="Never" xml:space="preserve"><value>Henüz yok</value></data>
+  <data name="New" xml:space="preserve"><value>Yeni</value></data>
+  <data name="NewFolder" xml:space="preserve"><value>Yeni klasör</value></data>
+  <data name="NewName" xml:space="preserve"><value>Yeni ad</value></data>
+  <data name="NewTab" xml:space="preserve"><value>Yeni sekme</value></data>
+  <data name="NewTextFile" xml:space="preserve"><value>Yeni metin dosyası</value></data>
+  <data name="NewVersion" xml:space="preserve"><value>Yeni sürüm {0}</value></data>
+  <data name="NextTab" xml:space="preserve"><value>Sonraki sekme</value></data>
+  <data name="NoHash" xml:space="preserve"><value>Güncelleme paketinin SHA-256 bilgisi bulunamadı.</value></data>
+  <data name="NoItems" xml:space="preserve"><value>Henüz öğe yok.</value></data>
+  <data name="NoNotes" xml:space="preserve"><value>Sürüm notu bulunmuyor.</value></data>
+  <data name="NoPins" xml:space="preserve"><value>Henüz sabitlenen klasör yok.</value></data>
+  <data name="NoTags" xml:space="preserve"><value>Henüz etiket yok.</value></data>
+  <data name="Numbering" xml:space="preserve"><value>Numaralandır</value></data>
+  <data name="OK" xml:space="preserve"><value>Tamam</value></data>
+  <data name="Offline" xml:space="preserve"><value>Servis kapalı. Kayıtlar güncel olmayabilir.</value></data>
+  <data name="OpenTab" xml:space="preserve"><value>Yeni sekmede aç</value></data>
+  <data name="Operation" xml:space="preserve"><value>İşlem</value></data>
+  <data name="Packages" xml:space="preserve"><value>NuGet paketleri</value></data>
+  <data name="PackagesPending" xml:space="preserve"><value>Yeni sürüm yayımlandı. Güncelleme paketleri henüz hazır değil.</value></data>
+  <data name="Paste" xml:space="preserve"><value>Yapıştır</value></data>
+  <data name="PathCopied" xml:space="preserve"><value>Yol kopyalandı.</value></data>
+  <data name="PathCopyFailed" xml:space="preserve"><value>Yol kopyalanamadı.</value></data>
+  <data name="Pause" xml:space="preserve"><value>Duraklat</value></data>
+  <data name="Paused" xml:space="preserve"><value>Duraklatıldı</value></data>
+  <data name="Pending" xml:space="preserve"><value>{0} bekleyen iş</value></data>
+  <data name="PendingOne" xml:space="preserve"><value>{0} bekleyen iş</value></data>
+  <data name="PickFailed" xml:space="preserve"><value>Klasör seçilemedi.</value></data>
+  <data name="PickRoots" xml:space="preserve"><value>İndekslenecek klasörleri seç</value></data>
+  <data name="PickStartup" xml:space="preserve"><value>Açılış klasörünü seç</value></data>
+  <data name="PickerFailed" xml:space="preserve"><value>Klasör seçici açılamadı.</value></data>
+  <data name="Pin" xml:space="preserve"><value>Sabitle</value></data>
+  <data name="PinAccessible" xml:space="preserve"><value>Sabitlemek için erişilebilir bir klasör seçin.</value></data>
+  <data name="PinSaveFailed" xml:space="preserve"><value>Sabitlenen klasörler kaydedilemedi.</value></data>
+  <data name="Pinned" xml:space="preserve"><value>Sabitlenenler</value></data>
+  <data name="PinnedFolders" xml:space="preserve"><value>Sabitlenen klasörler</value></data>
+  <data name="PreparingPreview" xml:space="preserve"><value>Önizleme hazırlanıyor…</value></data>
+  <data name="Prepend" xml:space="preserve"><value>Başa ekle</value></data>
+  <data name="Prereleases" xml:space="preserve"><value>Ön sürümleri dahil et</value></data>
+  <data name="PreviewCount" xml:space="preserve"><value>{0} öğeden {1} tanesi değiştirilecek.</value></data>
+  <data name="PreviewCountOne" xml:space="preserve"><value>{0} öğeden {1} tanesi değiştirilecek.</value></data>
+  <data name="PreviousTab" xml:space="preserve"><value>Önceki sekme</value></data>
+  <data name="PruneFailed" xml:space="preserve"><value>Kaldırılan klasörlerin indeksi temizlenemedi.</value></data>
+  <data name="QuickAccess" xml:space="preserve"><value>Hızlı erişim</value></data>
+  <data name="QuickSearch" xml:space="preserve"><value>Hızlı arama</value></data>
+  <data name="ReadFailed" xml:space="preserve"><value>Klasör okunamadı.</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Uygulama salt okunur bir konumda çalışıyor. DotFileExplorer’ı kapatın, </value></data>
+  <data name="Reading" xml:space="preserve"><value>Klasör okunuyor…</value></data>
+  <data name="Ready" xml:space="preserve"><value>Hazır</value></data>
+  <data name="Rebuild" xml:space="preserve"><value>Yeniden indeksle</value></data>
+  <data name="Recent" xml:space="preserve"><value>Son kullanılanlar</value></data>
+  <data name="Redo" xml:space="preserve"><value>Yinele</value></data>
+  <data name="RedoCopy" xml:space="preserve"><value>Kopyalamayı yinele</value></data>
+  <data name="RedoMove" xml:space="preserve"><value>Taşımayı yinele</value></data>
+  <data name="Redoing" xml:space="preserve"><value>İşlem yineleniyor…</value></data>
+  <data name="Redone" xml:space="preserve"><value>{0} öğe yinelendi.</value></data>
+  <data name="RedoneOne" xml:space="preserve"><value>{0} öğe yinelendi.</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Yenile</value></data>
+  <data name="Regex" xml:space="preserve"><value>Düzenli ifade (Regex)</value></data>
+  <data name="RegexTimeout" xml:space="preserve"><value>Düzenli ifade zaman aşımına uğradı.</value></data>
+  <data name="ReleaseFailed" xml:space="preserve"><value>Sürüm bilgisi okunamadı.</value></data>
+  <data name="Remove" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="Rename" xml:space="preserve"><value>Yeniden adlandır</value></data>
+  <data name="Renamed" xml:space="preserve"><value>{0} öğe yeniden adlandırıldı.</value></data>
+  <data name="RenamedOne" xml:space="preserve"><value>{0} öğe yeniden adlandırıldı.</value></data>
+  <data name="Renaming" xml:space="preserve"><value>Yeniden adlandırılıyor…</value></data>
+  <data name="Replace" xml:space="preserve"><value>Üzerine yaz</value></data>
+  <data name="ReplaceDetails" xml:space="preserve"><value>Hedefteki dosya veya klasör tüm içeriğiyle değiştirilecek. Önceki içerik geri getirilemeyecek.</value></data>
+  <data name="ReplaceHint" xml:space="preserve"><value>Değiştir • Boş bırakırsanız eşleşen metin silinir</value></data>
+  <data name="ReplaceWarning" xml:space="preserve"><value>Üzerine yazma geri alınamaz.</value></data>
+  <data name="RequestFailed" xml:space="preserve"><value>Güncelleme isteği okunamadı.</value></data>
+  <data name="Reset" xml:space="preserve"><value>Varsayılana dön</value></data>
+  <data name="RestartHint" xml:space="preserve"><value>Dil değişikliği uygulamayı yeniden açtığınızda geçerli olur.</value></data>
+  <data name="RestartUpdate" xml:space="preserve"><value>Güncelle ve yeniden başlat</value></data>
+  <data name="Results" xml:space="preserve"><value>{0} sonuç</value></data>
+  <data name="ResultsOne" xml:space="preserve"><value>{0} sonuç</value></data>
+  <data name="Resume" xml:space="preserve"><value>Devam ettir</value></data>
+  <data name="RetryLater" xml:space="preserve"><value>Klasör işlemleri devam ediyor. İşlemler tamamlandığında tekrar deneyin.</value></data>
+  <data name="RollbackFailed" xml:space="preserve"><value> Eski kurulum geri yüklenemedi. Yedek: {0}. {1}</value></data>
+  <data name="Running" xml:space="preserve"><value>Çalışıyor</value></data>
+  <data name="Save" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Ayarlar kaydedilemedi.</value></data>
+  <data name="Search" xml:space="preserve"><value>Ara</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>Tüm indekste dosya veya klasör ara…</value></data>
+  <data name="SearchLabel" xml:space="preserve"><value>Arama</value></data>
+  <data name="Searching" xml:space="preserve"><value>Aranıyor…</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Tümünü seç</value></data>
+  <data name="SelectRoots" xml:space="preserve"><value>Ayarlardan indekslenecek klasörleri seçin.</value></data>
+  <data name="Separator" xml:space="preserve"><value>Ayraç</value></data>
+  <data name="ServiceOffline" xml:space="preserve"><value>Servis kapalı. Başlatmak için kaydedin.</value></data>
+  <data name="ServiceStartFailed" xml:space="preserve"><value>İndeksleme servisi başlatılamadı.</value></data>
+  <data name="Settings" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="SharedName" xml:space="preserve"><value>Ortak ad • Boşsa mevcut ad kullanılır</value></data>
+  <data name="ShowExtensions" xml:space="preserve"><value>Dosya uzantılarını göster</value></data>
+  <data name="ShowHidden" xml:space="preserve"><value>Gizli dosya ve klasörleri göster</value></data>
+  <data name="Skip" xml:space="preserve"><value>Atla</value></data>
+  <data name="Skipped" xml:space="preserve"><value>Atlandı</value></data>
+  <data name="SkippedCount" xml:space="preserve"><value> {0} öğe atlandı.</value></data>
+  <data name="SkippedCountOne" xml:space="preserve"><value> {0} öğe atlandı.</value></data>
+  <data name="SortName" xml:space="preserve"><value>Ada göre sıralama</value></data>
+  <data name="StartAt" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="StartFailed" xml:space="preserve"><value>Uygulama başlatılamadı.</value></data>
+  <data name="Startup" xml:space="preserve"><value>Açılış konumu</value></data>
+  <data name="Status" xml:space="preserve"><value>Durum</value></data>
+  <data name="Stopped" xml:space="preserve"><value>{0} İşlem durduruldu. {1}</value></data>
+  <data name="SystemLanguage" xml:space="preserve"><value>Sistem dili</value></data>
+  <data name="Tabs" xml:space="preserve"><value>Sekmeler</value></data>
+  <data name="Tags" xml:space="preserve"><value>Etiketler</value></data>
+  <data name="TextFile" xml:space="preserve"><value>Metin dosyası</value></data>
+  <data name="TextFileName" xml:space="preserve"><value>Metin dosyası adı</value></data>
+  <data name="ThirdParty" xml:space="preserve"><value>Üçüncü Taraf Yazılımlar</value></data>
+  <data name="TitleCase" xml:space="preserve"><value>İlk Harfleri Büyüt</value></data>
+  <data name="Transfer" xml:space="preserve"><value>Dosya aktarımı</value></data>
+  <data name="TransferCancelled" xml:space="preserve"><value> Aktarım iptal edildi.</value></data>
+  <data name="TransferError" xml:space="preserve"><value>Aktarım doğrulama hatası</value></data>
+  <data name="Unchanged" xml:space="preserve"><value>Değişmedi</value></data>
+  <data name="Undo" xml:space="preserve"><value>Geri al</value></data>
+  <data name="UndoCopy" xml:space="preserve"><value>Kopyalamayı geri al</value></data>
+  <data name="UndoMove" xml:space="preserve"><value>Taşımayı geri al</value></data>
+  <data name="Undoing" xml:space="preserve"><value>İşlem geri alınıyor…</value></data>
+  <data name="Undone" xml:space="preserve"><value>{0} öğe geri alındı.</value></data>
+  <data name="UndoneOne" xml:space="preserve"><value>{0} öğe geri alındı.</value></data>
+  <data name="Unpin" xml:space="preserve"><value>Sabitlemeyi kaldır</value></data>
+  <data name="Unspecified" xml:space="preserve"><value>Belirtilmemiş</value></data>
+  <data name="UnsupportedPlatform" xml:space="preserve"><value>Bu işletim sistemi veya mimari için güncelleme paketi bulunmuyor.</value></data>
+  <data name="Up" xml:space="preserve"><value>Üst klasör</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>Uygulamanız güncel.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Yeni sürüm mevcut ({0}).</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>Güncelleme başarısız. {0}</value></data>
+  <data name="UpdateTimeout" xml:space="preserve"><value>Güncelleme zaman aşımına uğradı. Tekrar deneyin.</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>DotFileExplorer güncellemesi</value></data>
+  <data name="UpdateVerified" xml:space="preserve"><value>Güncelleme doğrulandı, kurulum hazırlanıyor…</value></data>
+  <data name="Updated" xml:space="preserve"><value>DotFileExplorer güncellendi.</value></data>
+  <data name="Updates" xml:space="preserve"><value>Güncellemeler</value></data>
+  <data name="Uppercase" xml:space="preserve"><value>BÜYÜK HARF</value></data>
+  <data name="UserFolder" xml:space="preserve"><value>Kullanıcı klasörü</value></data>
+  <data name="ValidName" xml:space="preserve"><value>Geçerli bir ad girin.</value></data>
+  <data name="Verified" xml:space="preserve"><value>Son doğrulama: {0}</value></data>
+  <data name="VerifyHash" xml:space="preserve"><value>SHA-256 ile aktarımı doğrula</value></data>
+  <data name="Verifying" xml:space="preserve"><value> ve SHA-256 ile doğrulanıyor</value></data>
+  <data name="VersionFailed" xml:space="preserve"><value>Kurulu sürüm numarası okunamadı.</value></data>
+  <data name="VersionLabel" xml:space="preserve"><value>Sürüm {0}</value></data>
+  <data name="ViewUpdate" xml:space="preserve"><value>Güncellemeyi görüntüle</value></data>
+  <data name="WaitForOperations" xml:space="preserve"><value>Klasör işlemleri devam ediyor. İşlemler tamamlandığında güncellemeyi başlatın.</value></data>
+  <data name="WriteDenied" xml:space="preserve"><value>Bu klasöre yazma izni yok.</value></data>
+  <data name="MonitorUnavailable" xml:space="preserve"><value>Bazı klasörler izlenemiyor. Periyodik tarama kullanılacak.</value></data>
+</root>

@@ -1,0 +1,41 @@
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="BackupLocation" xml:space="preserve"><value> Önceki hedef şurada korundu: {0}</value></data>
+  <data name="DestinationMissing" xml:space="preserve"><value>Hedef klasör bulunamadı.</value></data>
+  <data name="DuplicateSource" xml:space="preserve"><value>Aynı kaynak birden fazla kez seçildi.</value></data>
+  <data name="FolderChanged" xml:space="preserve"><value>Klasör değişti veya bulunamadı: {0}</value></data>
+  <data name="FolderMismatch" xml:space="preserve"><value>Klasör içerikleri eşleşmiyor: {0}</value></data>
+  <data name="HashMismatch" xml:space="preserve"><value>Dosya hash değerleri eşleşmiyor: {0}</value></data>
+  <data name="InvalidItemName" xml:space="preserve"><value>Geçersiz öğe adı.</value></data>
+  <data name="InvalidName" xml:space="preserve"><value>Geçersiz ad.</value></data>
+  <data name="InvalidTransferPath" xml:space="preserve"><value>Geçersiz aktarım yolu.</value></data>
+  <data name="ItemChanged" xml:space="preserve"><value>Öğe değişti: {0}</value></data>
+  <data name="LinkMismatch" xml:space="preserve"><value>Sembolik bağlantı eşleşmiyor: {0}</value></data>
+  <data name="LocalDisk" xml:space="preserve"><value>Yerel disk</value></data>
+  <data name="MountReadFailed" xml:space="preserve"><value>Bağlı birimler okunamadı.</value></data>
+  <data name="MountedDrive" xml:space="preserve"><value>Klasör bağlı bir disk içeriyor: {0}</value></data>
+  <data name="NameConflict" xml:space="preserve"><value>Ad çakışması.</value></data>
+  <data name="NameTaken" xml:space="preserve"><value>Bu ad zaten kullanılıyor.</value></data>
+  <data name="NewFolder" xml:space="preserve"><value>Yeni klasör</value></data>
+  <data name="NewTextFile" xml:space="preserve"><value>Yeni metin dosyası</value></data>
+  <data name="RecursiveTransfer" xml:space="preserve"><value>Klasör kendi içine veya alt klasörüne aktarılamaz.</value></data>
+  <data name="RenameFailed" xml:space="preserve"><value>Yeniden adlandırılamadı. {0}{1}</value></data>
+  <data name="ReplaceParent" xml:space="preserve"><value>Öğe kendisiyle veya üst klasörüyle değiştirilemez.</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>Hedef geri yüklenemedi. Önceki öğe şurada: {0}</value></data>
+  <data name="RollbackFailures" xml:space="preserve"><value>
+Geri alınamayanlar:
+</value></data>
+  <data name="RootTransfer" xml:space="preserve"><value>Disk kökü aktarılamaz.</value></data>
+  <data name="SourceChanged" xml:space="preserve"><value>Kaynak değişti veya bulunamadı.</value></data>
+  <data name="SourceCleanupFailed" xml:space="preserve"><value>Öğe kopyalandı ancak kaynak tamamen kaldırılamadı. {0}{1}</value></data>
+  <data name="StopIndexFailed" xml:space="preserve"><value>İndeksleme servisi durdurulamadı.</value></data>
+  <data name="TransferSourceChanged" xml:space="preserve"><value>Kaynak aktarım sırasında değişti: {0}</value></data>
+  <data name="TypeMismatch" xml:space="preserve"><value>Öğe türleri eşleşmiyor: {0}</value></data>
+  <data name="UnknownLink" xml:space="preserve"><value>Bilinmeyen bağlantı: {0}</value></data>
+  <data name="UnsupportedIndex" xml:space="preserve"><value>İndeks sürümü desteklenmiyor.</value></data>
+  <data name="UnsupportedLink" xml:space="preserve"><value>Bağlantı türü desteklenmiyor.</value></data>
+  <data name="VerificationFailed" xml:space="preserve"><value>SHA-256 doğrulaması başarısız. Kaynak korundu. {0}</value></data>
+</root>

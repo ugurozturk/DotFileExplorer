@@ -1,0 +1,295 @@
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="About" xml:space="preserve"><value>About</value></data>
+  <data name="AboutApp" xml:space="preserve"><value>About DotFileExplorer</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>Access to the folder was denied.</value></data>
+  <data name="AccessibleFolder" xml:space="preserve"><value>Choose an accessible folder.</value></data>
+  <data name="AccessibleRoot" xml:space="preserve"><value>Choose an accessible folder that is not a link.</value></data>
+  <data name="AddFolder" xml:space="preserve"><value>Add folder…</value></data>
+  <data name="AddText" xml:space="preserve"><value>Add text</value></data>
+  <data name="AllTags" xml:space="preserve"><value>All tags</value></data>
+  <data name="AppUpdate" xml:space="preserve"><value>Application update</value></data>
+  <data name="Append" xml:space="preserve"><value>Append</value></data>
+  <data name="ApplyTo" xml:space="preserve"><value>Apply to</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="BackupPreserved" xml:space="preserve"><value>Could not replace the installation. Backup preserved at {0}</value></data>
+  <data name="BatchRename" xml:space="preserve"><value>Batch rename</value></data>
+  <data name="Busy" xml:space="preserve"><value>Folder operations are in progress.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="CannotUndo" xml:space="preserve"><value> {0} items cannot be undone.</value></data>
+  <data name="CannotUndoOne" xml:space="preserve"><value> {0} item cannot be undone.</value></data>
+  <data name="CaptureHint" xml:space="preserve"><value>Use $1, $2 for capture groups.</value></data>
+  <data name="CheckFailed" xml:space="preserve"><value>Could not check for updates. Check your connection and try again. {0}</value></data>
+  <data name="CheckStartup" xml:space="preserve"><value>Check for updates on startup</value></data>
+  <data name="CheckUpdates" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="Checking" xml:space="preserve"><value>Checking for updates…</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>Choose folder…</value></data>
+  <data name="ClipboardCopy" xml:space="preserve"><value>{0} items copied to the clipboard.</value></data>
+  <data name="ClipboardCopyOne" xml:space="preserve"><value>{0} item copied to the clipboard.</value></data>
+  <data name="ClipboardCut" xml:space="preserve"><value>{0} items cut to the clipboard.</value></data>
+  <data name="ClipboardCutOne" xml:space="preserve"><value>{0} item cut to the clipboard.</value></data>
+  <data name="ClipboardEmpty" xml:space="preserve"><value>No local files or folders to paste.</value></data>
+  <data name="ClipboardFailed" xml:space="preserve"><value>Clipboard operation failed. {0}</value></data>
+  <data name="ClipboardUnavailable" xml:space="preserve"><value>Cannot access the clipboard.</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="CloseTab" xml:space="preserve"><value>Close tab</value></data>
+  <data name="Cloud" xml:space="preserve"><value>Cloud</value></data>
+  <data name="CloudDrives" xml:space="preserve"><value>Cloud drives</value></data>
+  <data name="ConfigurationFailed" xml:space="preserve"><value>Settings saved, but service configuration failed. </value></data>
+  <data name="ConfirmReplace" xml:space="preserve"><value>Replace…</value></data>
+  <data name="Conflict" xml:space="preserve"><value>An item with this name already exists</value></data>
+  <data name="Copied" xml:space="preserve"><value>{0} items copied.</value></data>
+  <data name="CopiedOne" xml:space="preserve"><value>{0} item copied.</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="CopyPath" xml:space="preserve"><value>Copy path</value></data>
+  <data name="Copying" xml:space="preserve"><value>Copying</value></data>
+  <data name="Copyright" xml:space="preserve"><value>© 2026 ugurozturk · MIT License</value></data>
+  <data name="Create" xml:space="preserve"><value>Create</value></data>
+  <data name="CreationFailed" xml:space="preserve"><value>Could not create item. Check the name and write permissions.</value></data>
+  <data name="CurrentName" xml:space="preserve"><value>Current name</value></data>
+  <data name="CustomFolder" xml:space="preserve"><value>Custom folder</value></data>
+  <data name="Cut" xml:space="preserve"><value>Cut</value></data>
+  <data name="CutCancelled" xml:space="preserve"><value>Cut canceled.</value></data>
+  <data name="CutUnsupported" xml:space="preserve"><value>This system does not support cutting. Items copied.</value></data>
+  <data name="DataUnavailable" xml:space="preserve"><value>Cannot access the application data folder required for updates.</value></data>
+  <data name="DependencyHint" xml:space="preserve"><value>Includes direct and indirect dependencies. Click a package name for details.</value></data>
+  <data name="Desktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="DestinationUnavailable" xml:space="preserve"><value>Destination unavailable: {0}</value></data>
+  <data name="Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Digits" xml:space="preserve"><value>Digits</value></data>
+  <data name="Documents" xml:space="preserve"><value>Documents</value></data>
+  <data name="Downloading" xml:space="preserve"><value>Downloading update…</value></data>
+  <data name="DragFailed" xml:space="preserve"><value>Could not drag item: {0}</value></data>
+  <data name="DragFolders" xml:space="preserve"><value>Drag folders here</value></data>
+  <data name="Drives" xml:space="preserve"><value>Drives</value></data>
+  <data name="DropFailed" xml:space="preserve"><value>Drag and drop failed: {0}</value></data>
+  <data name="EmptyFolder" xml:space="preserve"><value>This folder is empty.</value></data>
+  <data name="EnterQuery" xml:space="preserve"><value>Enter a name to search.</value></data>
+  <data name="Errors" xml:space="preserve"><value> {0} errors.</value></data>
+  <data name="ErrorsOne" xml:space="preserve"><value> {0} error.</value></data>
+  <data name="Exists" xml:space="preserve"><value>{0} already exists.</value></data>
+  <data name="ExitTimeout" xml:space="preserve"><value>Timed out waiting for the application to close.</value></data>
+  <data name="ExtensionOnly" xml:space="preserve"><value>Extension only</value></data>
+  <data name="ExtraFiles" xml:space="preserve"><value>The installation folder contains extra files. Update manually.</value></data>
+  <data name="Failure" xml:space="preserve"><value>Update failed: {0}</value></data>
+  <data name="FileLabel" xml:space="preserve"><value>File</value></data>
+  <data name="Find" xml:space="preserve"><value>Find</value></data>
+  <data name="FindReplace" xml:space="preserve"><value>Find and replace</value></data>
+  <data name="Finder" xml:space="preserve"><value>copy it to Applications in Finder and open it from there.</value></data>
+  <data name="FirstResults" xml:space="preserve"><value>First 100 results</value></data>
+  <data name="Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="FolderBusy" xml:space="preserve"><value>Folder changed or is busy.</value></data>
+  <data name="FolderContents" xml:space="preserve"><value>Folder contents</value></data>
+  <data name="FolderGone" xml:space="preserve"><value>This folder no longer exists.</value></data>
+  <data name="FolderMissing" xml:space="preserve"><value>Folder not found.</value></data>
+  <data name="FolderName" xml:space="preserve"><value>Folder name</value></data>
+  <data name="FolderView" xml:space="preserve"><value>Folder view</value></data>
+  <data name="FoldersFirst" xml:space="preserve"><value>Show folders first</value></data>
+  <data name="Forward" xml:space="preserve"><value>Forward</value></data>
+  <data name="FullName" xml:space="preserve"><value>Full name including extension</value></data>
+  <data name="HashHint" xml:space="preserve"><value>Verifies file contents when the app copies or moves files. This can take longer and require more disk space for moves.</value></data>
+  <data name="HelperFailed" xml:space="preserve"><value>Update tool failed: {0}</value></data>
+  <data name="HelperStartFailed" xml:space="preserve"><value>Could not start the update tool.</value></data>
+  <data name="Home" xml:space="preserve"><value>Home</value></data>
+  <data name="IndexCount" xml:space="preserve"><value>{0:N0} items</value></data>
+  <data name="IndexCountOne" xml:space="preserve"><value>{0:N0} item</value></data>
+  <data name="IndexDisabled" xml:space="preserve"><value>Indexing is disabled.</value></data>
+  <data name="IndexHint" xml:space="preserve"><value>Searches include subfolders. Indexing continues after you close the app until you sign out.</value></data>
+  <data name="IndexNames" xml:space="preserve"><value>Index file and folder names</value></data>
+  <data name="IndexPaused" xml:space="preserve"><value>Indexing paused.</value></data>
+  <data name="IndexReadFailed" xml:space="preserve"><value>Could not read the index. Check your settings.</value></data>
+  <data name="IndexStartupFailed" xml:space="preserve"><value>Could not start the indexing service. Check your settings.</value></data>
+  <data name="IndexUpdating" xml:space="preserve"><value>Updating index…</value></data>
+  <data name="Indexed" xml:space="preserve"><value>{0:N0} items indexed.</value></data>
+  <data name="IndexedFolders" xml:space="preserve"><value>Indexed folders</value></data>
+  <data name="IndexedOne" xml:space="preserve"><value>{0:N0} item indexed.</value></data>
+  <data name="Indexing" xml:space="preserve"><value>Indexing</value></data>
+  <data name="InsertText" xml:space="preserve"><value>Text to insert</value></data>
+  <data name="InstallFailed" xml:space="preserve"><value>Could not replace the installation.</value></data>
+  <data name="InstalledVersion" xml:space="preserve"><value>Installed version {0}</value></data>
+  <data name="InvalidArchivePath" xml:space="preserve"><value>Invalid file path in the archive.</value></data>
+  <data name="InvalidArchiveType" xml:space="preserve"><value>Unsupported file type in the archive.</value></data>
+  <data name="InvalidDrop" xml:space="preserve"><value>Cannot drop here</value></data>
+  <data name="InvalidFolderPath" xml:space="preserve"><value>Invalid folder path.</value></data>
+  <data name="InvalidHash" xml:space="preserve"><value>Update package failed SHA-256 verification.</value></data>
+  <data name="InvalidInstallation" xml:space="preserve"><value>Invalid installation location in the update request.</value></data>
+  <data name="InvalidPackage" xml:space="preserve"><value>Invalid update package.</value></data>
+  <data name="InvalidRegex" xml:space="preserve"><value>Invalid regular expression. </value></data>
+  <data name="InvalidSize" xml:space="preserve"><value>Invalid download size.</value></data>
+  <data name="Irreversible" xml:space="preserve"><value>This action cannot be undone</value></data>
+  <data name="ItemGone" xml:space="preserve"><value>Item moved or deleted.</value></data>
+  <data name="Items" xml:space="preserve"><value>{0} items</value></data>
+  <data name="ItemsOne" xml:space="preserve"><value>{0} item</value></data>
+  <data name="KeepBoth" xml:space="preserve"><value>Keep both</value></data>
+  <data name="Kind" xml:space="preserve"><value>Type</value></data>
+  <data name="LanguageLabel" xml:space="preserve"><value>Language / Dil</value></data>
+  <data name="LastFolder" xml:space="preserve"><value>Last opened folder</value></data>
+  <data name="LastFolderFailed" xml:space="preserve"><value>Could not save the last folder.</value></data>
+  <data name="LaunchFailed" xml:space="preserve"><value>Could not start the new version.</value></data>
+  <data name="LetterCase" xml:space="preserve"><value>Letter case</value></data>
+  <data name="LicenseFile" xml:space="preserve"><value>License file</value></data>
+  <data name="LocationUnsupported" xml:space="preserve"><value>Cannot update the installation at this location.</value></data>
+  <data name="Login" xml:space="preserve"><value>Start at login</value></data>
+  <data name="LoginCreateFailed" xml:space="preserve"><value>Could not create the login task.</value></data>
+  <data name="LoginRemoveFailed" xml:space="preserve"><value>Could not remove the login task.</value></data>
+  <data name="Lowercase" xml:space="preserve"><value>lowercase</value></data>
+  <data name="ManualInstall" xml:space="preserve"><value>This installation requires a manual update. Install the package from GitHub Releases.</value></data>
+  <data name="MatchCase" xml:space="preserve"><value>Match case</value></data>
+  <data name="MissingExecutable" xml:space="preserve"><value>No executable found in the update package.</value></data>
+  <data name="MissingItem" xml:space="preserve"><value>Item not found: {0}</value></data>
+  <data name="Move" xml:space="preserve"><value>Move</value></data>
+  <data name="Moved" xml:space="preserve"><value>{0} items moved.</value></data>
+  <data name="MovedOne" xml:space="preserve"><value>{0} item moved.</value></data>
+  <data name="Moving" xml:space="preserve"><value>Moving</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="NameOnly" xml:space="preserve"><value>Name only</value></data>
+  <data name="Never" xml:space="preserve"><value>Never</value></data>
+  <data name="New" xml:space="preserve"><value>New</value></data>
+  <data name="NewFolder" xml:space="preserve"><value>New folder</value></data>
+  <data name="NewName" xml:space="preserve"><value>New name</value></data>
+  <data name="NewTab" xml:space="preserve"><value>New tab</value></data>
+  <data name="NewTextFile" xml:space="preserve"><value>New text file</value></data>
+  <data name="NewVersion" xml:space="preserve"><value>New version {0}</value></data>
+  <data name="NextTab" xml:space="preserve"><value>Next tab</value></data>
+  <data name="NoHash" xml:space="preserve"><value>Missing SHA-256 checksum for the update package.</value></data>
+  <data name="NoItems" xml:space="preserve"><value>No items yet.</value></data>
+  <data name="NoNotes" xml:space="preserve"><value>No release notes available.</value></data>
+  <data name="NoPins" xml:space="preserve"><value>No pinned folders yet.</value></data>
+  <data name="NoTags" xml:space="preserve"><value>No tags yet.</value></data>
+  <data name="Numbering" xml:space="preserve"><value>Numbering</value></data>
+  <data name="OK" xml:space="preserve"><value>OK</value></data>
+  <data name="Offline" xml:space="preserve"><value>Service offline. Results may be outdated.</value></data>
+  <data name="OpenTab" xml:space="preserve"><value>Open in new tab</value></data>
+  <data name="Operation" xml:space="preserve"><value>Operation</value></data>
+  <data name="Packages" xml:space="preserve"><value>NuGet packages</value></data>
+  <data name="PackagesPending" xml:space="preserve"><value>A new version is available. Update packages are still being prepared.</value></data>
+  <data name="Paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="PathCopied" xml:space="preserve"><value>Path copied.</value></data>
+  <data name="PathCopyFailed" xml:space="preserve"><value>Could not copy path.</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="Pending" xml:space="preserve"><value>{0} pending jobs</value></data>
+  <data name="PendingOne" xml:space="preserve"><value>{0} pending job</value></data>
+  <data name="PickFailed" xml:space="preserve"><value>Could not select folder.</value></data>
+  <data name="PickRoots" xml:space="preserve"><value>Choose folders to index</value></data>
+  <data name="PickStartup" xml:space="preserve"><value>Choose startup folder</value></data>
+  <data name="PickerFailed" xml:space="preserve"><value>Could not open the folder picker.</value></data>
+  <data name="Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="PinAccessible" xml:space="preserve"><value>Choose an accessible folder to pin.</value></data>
+  <data name="PinSaveFailed" xml:space="preserve"><value>Could not save pinned folders.</value></data>
+  <data name="Pinned" xml:space="preserve"><value>Pinned</value></data>
+  <data name="PinnedFolders" xml:space="preserve"><value>Pinned folders</value></data>
+  <data name="PreparingPreview" xml:space="preserve"><value>Preparing preview…</value></data>
+  <data name="Prepend" xml:space="preserve"><value>Prepend</value></data>
+  <data name="Prereleases" xml:space="preserve"><value>Include prereleases</value></data>
+  <data name="PreviewCount" xml:space="preserve"><value>{1} of {0} items will change.</value></data>
+  <data name="PreviewCountOne" xml:space="preserve"><value>{1} of {0} item will change.</value></data>
+  <data name="PreviousTab" xml:space="preserve"><value>Previous tab</value></data>
+  <data name="PruneFailed" xml:space="preserve"><value>Could not clear the index for removed folders.</value></data>
+  <data name="QuickAccess" xml:space="preserve"><value>Quick access</value></data>
+  <data name="QuickSearch" xml:space="preserve"><value>Quick search</value></data>
+  <data name="ReadFailed" xml:space="preserve"><value>Could not read the folder.</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>The app is running from a read-only location. Close DotFileExplorer, </value></data>
+  <data name="Reading" xml:space="preserve"><value>Reading folder…</value></data>
+  <data name="Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Rebuild" xml:space="preserve"><value>Rebuild index</value></data>
+  <data name="Recent" xml:space="preserve"><value>Recent</value></data>
+  <data name="Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="RedoCopy" xml:space="preserve"><value>Redo copy</value></data>
+  <data name="RedoMove" xml:space="preserve"><value>Redo move</value></data>
+  <data name="Redoing" xml:space="preserve"><value>Redoing…</value></data>
+  <data name="Redone" xml:space="preserve"><value>{0} items redone.</value></data>
+  <data name="RedoneOne" xml:space="preserve"><value>{0} item redone.</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Regex" xml:space="preserve"><value>Regular expression (Regex)</value></data>
+  <data name="RegexTimeout" xml:space="preserve"><value>Regular expression timed out.</value></data>
+  <data name="ReleaseFailed" xml:space="preserve"><value>Could not read release information.</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Renamed" xml:space="preserve"><value>{0} items renamed.</value></data>
+  <data name="RenamedOne" xml:space="preserve"><value>{0} item renamed.</value></data>
+  <data name="Renaming" xml:space="preserve"><value>Renaming…</value></data>
+  <data name="Replace" xml:space="preserve"><value>Replace</value></data>
+  <data name="ReplaceDetails" xml:space="preserve"><value>The destination file or folder and all its contents will be replaced. The previous contents cannot be recovered.</value></data>
+  <data name="ReplaceHint" xml:space="preserve"><value>Replace • Leave blank to delete matching text</value></data>
+  <data name="ReplaceWarning" xml:space="preserve"><value>Replacing an item cannot be undone.</value></data>
+  <data name="RequestFailed" xml:space="preserve"><value>Could not read the update request.</value></data>
+  <data name="Reset" xml:space="preserve"><value>Restore defaults</value></data>
+  <data name="RestartHint" xml:space="preserve"><value>The language change takes effect the next time you open the app.</value></data>
+  <data name="RestartUpdate" xml:space="preserve"><value>Update and restart</value></data>
+  <data name="Results" xml:space="preserve"><value>{0} results</value></data>
+  <data name="ResultsOne" xml:space="preserve"><value>{0} result</value></data>
+  <data name="Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="RetryLater" xml:space="preserve"><value>Folder operations are in progress. Try again once they finish.</value></data>
+  <data name="RollbackFailed" xml:space="preserve"><value> Could not restore the previous installation. Backup: {0}. {1}</value></data>
+  <data name="Running" xml:space="preserve"><value>Running</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Could not save settings.</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>Search the entire index for a file or folder…</value></data>
+  <data name="SearchLabel" xml:space="preserve"><value>Search</value></data>
+  <data name="Searching" xml:space="preserve"><value>Searching…</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="SelectRoots" xml:space="preserve"><value>Choose folders to index in Settings.</value></data>
+  <data name="Separator" xml:space="preserve"><value>Separator</value></data>
+  <data name="ServiceOffline" xml:space="preserve"><value>Service offline. Save to start it.</value></data>
+  <data name="ServiceStartFailed" xml:space="preserve"><value>Could not start the indexing service.</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="SharedName" xml:space="preserve"><value>Common name • Leave blank to keep the current name</value></data>
+  <data name="ShowExtensions" xml:space="preserve"><value>Show file extensions</value></data>
+  <data name="ShowHidden" xml:space="preserve"><value>Show hidden files and folders</value></data>
+  <data name="Skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Skipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="SkippedCount" xml:space="preserve"><value> {0} items skipped.</value></data>
+  <data name="SkippedCountOne" xml:space="preserve"><value> {0} item skipped.</value></data>
+  <data name="SortName" xml:space="preserve"><value>Sort by name</value></data>
+  <data name="StartAt" xml:space="preserve"><value>Start at</value></data>
+  <data name="StartFailed" xml:space="preserve"><value>Could not start the application.</value></data>
+  <data name="Startup" xml:space="preserve"><value>Startup location</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Stopped" xml:space="preserve"><value>{0} Operation stopped. {1}</value></data>
+  <data name="SystemLanguage" xml:space="preserve"><value>System language</value></data>
+  <data name="Tabs" xml:space="preserve"><value>Tabs</value></data>
+  <data name="Tags" xml:space="preserve"><value>Tags</value></data>
+  <data name="TextFile" xml:space="preserve"><value>Text file</value></data>
+  <data name="TextFileName" xml:space="preserve"><value>Text file name</value></data>
+  <data name="ThirdParty" xml:space="preserve"><value>Third-party software</value></data>
+  <data name="TitleCase" xml:space="preserve"><value>Title Case</value></data>
+  <data name="Transfer" xml:space="preserve"><value>File transfer</value></data>
+  <data name="TransferCancelled" xml:space="preserve"><value> Transfer canceled.</value></data>
+  <data name="TransferError" xml:space="preserve"><value>Transfer verification failed</value></data>
+  <data name="Unchanged" xml:space="preserve"><value>Unchanged</value></data>
+  <data name="Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="UndoCopy" xml:space="preserve"><value>Undo copy</value></data>
+  <data name="UndoMove" xml:space="preserve"><value>Undo move</value></data>
+  <data name="Undoing" xml:space="preserve"><value>Undoing…</value></data>
+  <data name="Undone" xml:space="preserve"><value>{0} items undone.</value></data>
+  <data name="UndoneOne" xml:space="preserve"><value>{0} item undone.</value></data>
+  <data name="Unpin" xml:space="preserve"><value>Unpin</value></data>
+  <data name="Unspecified" xml:space="preserve"><value>Unspecified</value></data>
+  <data name="UnsupportedPlatform" xml:space="preserve"><value>No update package is available for this operating system or architecture.</value></data>
+  <data name="Up" xml:space="preserve"><value>Parent folder</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>Your app is up to date.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>New version available ({0}).</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>Update failed. {0}</value></data>
+  <data name="UpdateTimeout" xml:space="preserve"><value>Update timed out. Try again.</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>DotFileExplorer update</value></data>
+  <data name="UpdateVerified" xml:space="preserve"><value>Update verified. Preparing installation…</value></data>
+  <data name="Updated" xml:space="preserve"><value>DotFileExplorer has been updated.</value></data>
+  <data name="Updates" xml:space="preserve"><value>Updates</value></data>
+  <data name="Uppercase" xml:space="preserve"><value>UPPERCASE</value></data>
+  <data name="UserFolder" xml:space="preserve"><value>User folder</value></data>
+  <data name="ValidName" xml:space="preserve"><value>Enter a valid name.</value></data>
+  <data name="Verified" xml:space="preserve"><value>Last verified: {0}</value></data>
+  <data name="VerifyHash" xml:space="preserve"><value>Verify transfers with SHA-256</value></data>
+  <data name="Verifying" xml:space="preserve"><value> and verifying with SHA-256</value></data>
+  <data name="VersionFailed" xml:space="preserve"><value>Could not read the installed version number.</value></data>
+  <data name="VersionLabel" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="ViewUpdate" xml:space="preserve"><value>View update</value></data>
+  <data name="WaitForOperations" xml:space="preserve"><value>Folder operations are in progress. Start the update once they finish.</value></data>
+  <data name="WriteDenied" xml:space="preserve"><value>No write permission for this folder.</value></data>
+  <data name="MonitorUnavailable" xml:space="preserve"><value>Some folders cannot be monitored. Periodic scanning will be used.</value></data>
+</root>

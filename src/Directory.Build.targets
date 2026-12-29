@@ -1,0 +1,16 @@
+<Project>
+  <ItemGroup>
+    <EmbeddedResource Update="Strings.resx">
+      <StronglyTypedLanguage>C#</StronglyTypedLanguage>
+      <StronglyTypedNamespace>$(RootNamespace)</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.g.cs</StronglyTypedFileName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <!-- Language servers invoke Compile directly, skipping the usual resource generation step. -->
+  <Target Name="GenerateDesignTimeStrings" BeforeTargets="BeforeCompile"
+          Condition="'$(DesignTimeBuild)' == 'true' and Exists('Strings.resx')"
+          DependsOnTargets="PrepareResourceNames;ResGen" />
+</Project>

@@ -1,3 +1,4 @@
+using System.Globalization;
 using DotFileExplorer.Core.Browsing;
 using DotFileExplorer.Presentation;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,6 +18,7 @@ public sealed class HistoryTests : IDisposable
 
     public HistoryTests()
     {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr");
         var services = new ServiceCollection();
         services.AddUOMediator(typeof(TransferEntryHandler).Assembly);
         provider = services.BuildServiceProvider();

@@ -50,7 +50,7 @@ internal sealed class SqliteIndex(IndexPaths paths) : IIndexRepository, IDisposa
         db.Open();
         Execute("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;");
         using var version = Command("PRAGMA user_version");
-        if ((long)version.ExecuteScalar()! > 1) throw new InvalidDataException("İndeks sürümü desteklenmiyor.");
+        if ((long)version.ExecuteScalar()! > 1) throw new InvalidDataException(Core.Strings.UnsupportedIndex);
         using var tx = db.BeginTransaction();
         Execute("""
             CREATE TABLE IF NOT EXISTS IndexRoots(path TEXT PRIMARY KEY);

@@ -41,6 +41,7 @@ public sealed partial class SettingsWindow : Window
     private void Populate()
     {
         var settings = model.Draft;
+        LanguageChoice.SelectedIndex = settings.Language switch { "tr" => 1, "en" => 2, _ => 0 };
         EnableIndex.IsChecked = settings.Index.Enabled;
         LoginIndex.IsChecked = settings.Index.StartAtLogin;
         IndexRoots.ItemsSource = settings.Index.Roots;
@@ -63,7 +64,7 @@ public sealed partial class SettingsWindow : Window
     {
         try
         {
-            var folders = await StorageProvider.OpenFolderPickerAsync(new() { Title = "Açılış klasörünü seç" });
+            var folders = await StorageProvider.OpenFolderPickerAsync(new() { Title = Strings.PickStartup });
             if (folders.Count > 0)
             {
                 FolderPath.Text = folders[0].TryGetLocalPath();
@@ -71,7 +72,7 @@ public sealed partial class SettingsWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
         {
-            ErrorText.Text = "Klasör seçici açılamadı.";
+            ErrorText.Text = Strings.PickerFailed;
         }
     }
 
@@ -86,12 +87,15 @@ public sealed partial class SettingsWindow : Window
         if (version != statusVersion) return;
         PauseIndex.IsEnabled = RebuildIndex.IsEnabled = state != null;
         paused = state?.Paused == true;
-        PauseIndex.Content = paused ? "Devam ettir" : "Duraklat";
+        PauseIndex.Content = paused ? Strings.Resume : Strings.Pause;
         IndexState.Text = state == null
-            ? Browser.Settings.Index.Active ? "Servis kapalı. Başlatmak için kaydedin." : "İndeksleme etkin değil."
-            : $"{(paused ? "Duraklatıldı" : "Çalışıyor")} · {state.Count:N0} öğe · {state.Pending} bekleyen iş\n" +
-              $"Son doğrulama: {state.Verified?.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture) ?? "Henüz yok"}" +
-              (state.Error == null ? "" : "\n" + state.Error);
+            ? Browser.Settings.Index.Active ? Strings.ServiceOffline : Strings.IndexDisabled
+            : string.Join(" · ", paused ? Strings.Paused : Strings.Running,
+                  TextFormat.Count(Strings.IndexCountOne, Strings.IndexCount, state.Count),
+                  TextFormat.Count(Strings.PendingOne, Strings.Pending, state.Pending)) + "\n" +
+              TextFormat.Format(Strings.Verified, state.Verified?.ToLocalTime().ToString("g",
+                  System.Globalization.CultureInfo.CurrentCulture) ?? Strings.Never) +
+              (state.Error == null ? "" : "\n" + IndexManager.ErrorMessage(state.Error));
     }
 
     private async void OnPause(object? sender, RoutedEventArgs args) =>
@@ -105,7 +109,7 @@ public sealed partial class SettingsWindow : Window
         try
         {
             var folders = await StorageProvider.OpenFolderPickerAsync(new()
-                { Title = "İndekslenecek klasörleri seç", AllowMultiple = true });
+                { Title = Strings.PickRoots, AllowMultiple = true });
             var roots = IndexRoots.ItemsSource!.Cast<string>().ToList();
             foreach (var folder in folders)
             {
@@ -113,14 +117,14 @@ public sealed partial class SettingsWindow : Window
                     File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint) ||
                     IndexManager.Paths(new() { Roots = [path] }).Roots.Count == 0)
                 {
-                    ErrorText.Text = "Bağlantı olmayan, erişilebilir bir klasör seçin.";
+                    ErrorText.Text = Strings.AccessibleRoot;
                     continue;
                 }
                 if (!roots.Contains(path)) roots.Add(path);
             }
             IndexRoots.ItemsSource = roots;
         }
-        catch (Exception e) when (IndexManager.IsFailure(e)) { ErrorText.Text = "Klasör seçilemedi."; }
+        catch (Exception e) when (IndexManager.IsFailure(e)) { ErrorText.Text = Strings.PickFailed; }
     }
 
     private void OnRemoveRoot(object? sender, RoutedEventArgs args)
@@ -147,6 +151,7 @@ public sealed partial class SettingsWindow : Window
     {
         model.Draft = model.Draft with
         {
+            Language = LanguageChoice.SelectedIndex switch { 1 => "tr", 2 => "en", _ => "system" },
             Index = new IndexOptions
             {
                 Enabled = EnableIndex.IsChecked == true,
@@ -163,7 +168,7 @@ public sealed partial class SettingsWindow : Window
         };
         if (!model.HasValidLocation)
         {
-            ErrorText.Text = "Erişilebilir bir klasör seçin.";
+            ErrorText.Text = Strings.AccessibleFolder;
             return;
         }
         try
@@ -182,7 +187,7 @@ public sealed partial class SettingsWindow : Window
             {
                 retryRegistration = true;
                 IsEnabled = true;
-                ErrorText.Text = "Ayarlar kaydedildi ancak servis yapılandırılamadı. " + ex.Message;
+                ErrorText.Text = Strings.ConfigurationFailed + ex.Message;
                 return;
             }
             Close();
@@ -190,7 +195,7 @@ public sealed partial class SettingsWindow : Window
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             IsEnabled = true;
-            ErrorText.Text = "Ayarlar kaydedilemedi.";
+            ErrorText.Text = Strings.SaveFailed;
         }
     }
 }

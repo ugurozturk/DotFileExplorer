@@ -7,6 +7,13 @@ public enum StartupLocation { Home, Desktop, Documents, UserProfile, LastFolder,
 
 public sealed record ExplorerSettings
 {
+    private readonly string language = "system";
+    public string Language
+    {
+        get => language;
+        init => language = value is "en" or "tr" ? value : "system";
+    }
+
     public Core.Indexing.IndexOptions Index { get; init; } = new();
     public StartupLocation Startup { get; init; }
     public string? CustomPath { get; init; }

@@ -41,7 +41,7 @@ public sealed partial class MainWindow
     private MenuItem CreatePinMenuItem(string path)
     {
         var pinned = Browser.IsFolderPinned(path);
-        var item = new MenuItem { Header = pinned ? "Sabitlemeyi kaldır" : "Sabitle" };
+        var item = new MenuItem { Header = pinned ? Strings.Unpin : Strings.Pin };
         item.Click += (_, _) =>
         {
             if (pinned)
@@ -63,7 +63,7 @@ public sealed partial class MainWindow
             return;
         }
         args.Handled = true;
-        var openTab = new MenuItem { Header = "Yeni sekmede aç" };
+        var openTab = new MenuItem { Header = Strings.OpenTab };
         openTab.Click += async (_, _) => await Browser.OpenTabAsync(folder.FullPath);
         var menu = new ContextMenu { Items = { openTab, new Separator(), CreatePinMenuItem(folder.FullPath) } };
         menu.Open(button);
